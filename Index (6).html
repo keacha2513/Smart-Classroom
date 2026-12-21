@@ -1,0 +1,2953 @@
+
+Index.html
+100%
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Classroom - ระบบบริหารจัดการการเรียนรู้อัจฉริยะในชั้นเรียน</title>
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #7F2BE3;
+      --primary-dark: #5B1EAA;
+      --primary-light: #F3E8FF;
+      --secondary: #3B82F6;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --info: #06B6D4;
+      --gray-bg: #F8FAFC;
+      --card-bg: #FFFFFF;
+      --text-main: #1E293B;
+      --text-muted: #64748B;
+      --border-color: #E2E8F0;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 12px rgba(127, 43, 227, 0.08);
+      --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body, button, input, select, textarea, table, th, td, label, span, div, p, h1, h2, h3, h4, h5, h6, a {
+      font-family: "Mitr", sans-serif;
+    }
+
+    body {
+      background-color: var(--gray-bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Pixel Idle Breathing Animation (Upper Body Only) */
+    @keyframes pixelIdle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2px); }
+    }
+    .idle-anim {
+      animation: pixelIdle 2.2s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+
+    /* Common UI Utilities */
+    .btn {
+      height: 44px;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: var(--radius-md);
+      border: none;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover {
+      background-color: var(--primary-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(127, 43, 227, 0.3);
+    }
+
+    .btn-secondary {
+      background-color: var(--border-color);
+      color: var(--text-main);
+    }
+    .btn-secondary:hover {
+      background-color: #CBD5E1;
+    }
+
+    .btn-danger {
+      background-color: var(--danger);
+      color: #FFFFFF;
+    }
+    .btn-danger:hover {
+      background-color: #DC2626;
+    }
+
+    .btn-success {
+      background-color: var(--success);
+      color: #FFFFFF;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-color);
+      transition: all 0.2s ease;
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .badge-success { background: #D1FAE5; color: #065F46; }
+    .badge-warning { background: #FEF3C7; color: #92400E; }
+    .badge-danger  { background: #FEE2E2; color: #991B1B; }
+    .badge-info    { background: #DBEAFE; color: #1E40AF; }
+    .badge-purple  { background: #EDE9FE; color: #5B21B6; }
+    .badge-gray    { background: #F3F4F6; color: #374151; }
+
+    /* Layout Sections */
+    .screen {
+      display: none;
+      width: 100%;
+      min-height: 100vh;
+    }
+    .screen.active {
+      display: block;
+    }
+
+    /* 1. Login Screen */
+    #screen-login {
+      background: linear-gradient(135deg, #2D0A58 0%, #4C1D95 50%, #7F2BE3 100%);
+      color: #FFFFFF;
+      padding: 30px 20px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    #screen-login.active {
+      display: flex;
+    }
+
+    .login-wrapper {
+      max-width: 1280px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 25px;
+      align-items: stretch;
+    }
+
+    .login-brand {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+      border-radius: var(--radius-lg);
+      padding: 35px 25px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .brand-logo-box {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    .brand-icon {
+      width: 56px;
+      height: 56px;
+      background: #FFFFFF;
+      color: var(--primary);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 700;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    .feature-list {
+      list-style: none;
+      margin-top: 25px;
+    }
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      opacity: 0.95;
+    }
+    .feature-icon {
+      width: 24px;
+      height: 24px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .login-card {
+      background: #FFFFFF;
+      color: var(--text-main);
+      border-radius: var(--radius-lg);
+      padding: 35px 30px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .login-tabs {
+      display: flex;
+      background: #F1F5F9;
+      border-radius: var(--radius-md);
+      padding: 4px;
+      margin-bottom: 25px;
+    }
+    .login-tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: var(--text-muted);
+    }
+    .login-tab.active {
+      background: #FFFFFF;
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+      font-weight: 600;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      font-size: 14px;
+      color: #334155;
+    }
+    .form-control {
+      width: 100%;
+      height: 46px;
+      padding: 0 15px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      font-size: 15px;
+      transition: border-color 0.2s;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(127, 43, 227, 0.15);
+    }
+
+    .login-leaderboard {
+      background: #7F2BE3;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      color: #FFFFFF;
+      height: 580px;
+      max-height: 580px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.2);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .leaderboard-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      flex-shrink: 0;
+    }
+
+    .subject-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 0;
+      flex-shrink: 0;
+    }
+    .subject-tab {
+      padding: 6px 14px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 20px;
+      font-size: 13px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .subject-tab.active {
+      background: #FFFFFF;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .leaderboard-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .leaderboard-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .leaderboard-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255,255,255,0.3);
+      border-radius: 10px;
+    }
+
+    .lb-class-group {
+      background: rgba(255,255,255,0.1);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .lb-class-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #FDE047;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .lb-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(0, 0, 0, 0.15);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+    }
+    .lb-rank {
+      font-weight: 700;
+      font-size: 16px;
+      width: 24px;
+      text-align: center;
+    }
+    .lb-rank-1 { color: #FBBF24; }
+    .lb-rank-2 { color: #E2E8F0; }
+    .lb-rank-3 { color: #F97316; }
+
+    .lb-avatar {
+      width: 44px;
+      height: 44px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .lb-avatar:hover {
+      transform: scale(1.15);
+    }
+
+    .lb-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .lb-name {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lb-job {
+      font-size: 11px;
+      opacity: 0.8;
+    }
+    .lb-score {
+      font-weight: 700;
+      font-size: 14px;
+      color: #6EE7B7;
+    }
+
+    /* 2. Modal Component */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.active {
+      display: flex;
+    }
+    .modal-content {
+      background: #FFFFFF;
+      border-radius: var(--radius-lg);
+      max-width: 500px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      animation: modalPop 0.25s ease-out;
+    }
+    @keyframes modalPop {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-close {
+      background: transparent;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+    .modal-body {
+      padding: 24px;
+    }
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    /* 3. Class Select Screen */
+    .app-header {
+      background: #FFFFFF;
+      height: 70px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 30px 20px;
+    }
+
+    .class-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+      margin-top: 25px;
+    }
+
+    .class-card {
+      background: #FFFFFF;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-color);
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+    }
+    .class-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+    .class-card-header {
+      padding: 18px 20px;
+      color: #FFFFFF;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* 4. Teacher Dashboard Layout */
+    .dashboard-layout {
+      display: flex;
+      min-height: calc(100vh - 70px);
+    }
+
+    .sidebar {
+      width: 260px;
+      background: #FFFFFF;
+      border-right: 1px solid var(--border-color);
+      padding: 20px 0;
+      flex-shrink: 0;
+      transition: all 0.3s ease;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+    }
+    .sidebar-item {
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .sidebar-item:hover, .sidebar-item.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-left: 4px solid var(--primary);
+      font-weight: 600;
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 30px;
+      overflow-x: hidden;
+    }
+
+    .dash-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: #FFFFFF;
+      border-radius: var(--radius-md);
+      padding: 20px;
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .stat-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    /* 5. Student Portal */
+    .student-header-banner {
+      background: linear-gradient(135deg, #4C1D95 0%, #7F2BE3 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 30px;
+      margin-bottom: 30px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 25px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .student-avatar-box {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .student-avatar-lg {
+      width: 120px;
+      height: 120px;
+    }
+
+    .circle-progress {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+      border: 6px solid #6EE7B7;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-left: auto;
+    }
+
+    /* Table Component */
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      background: #FFFFFF;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    th, td {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 14px;
+    }
+    th {
+      background: #F8FAFC;
+      font-weight: 600;
+      color: #475569;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Mobile Hamburger */
+    .hamburger-btn {
+      display: none;
+      background: transparent;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+    }
+    .empty-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+      opacity: 0.6;
+    }
+
+    @media (max-width: 992px) {
+      .login-wrapper {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: fixed;
+        left: -260px;
+        top: 70px;
+        bottom: 0;
+        z-index: 99;
+        box-shadow: var(--shadow-lg);
+      }
+      .sidebar.open {
+        left: 0;
+      }
+      .hamburger-btn {
+        display: block;
+      }
+      .student-header-banner {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .circle-progress {
+        margin: 0 auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Screen 1: Login -->
+  <div id="screen-login" class="screen active">
+    <div class="login-wrapper">
+      <!-- Left Column: Branding -->
+      <div class="login-brand">
+        <div>
+          <div class="brand-logo-box">
+            <div class="brand-icon">SC</div>
+            <div>
+              <h2 style="font-size: 24px;">Smart Classroom</h2>
+              <p style="font-size: 13px; opacity: 0.85;">ระบบบริหารจัดการการเรียนรู้อัจฉริยะ</p>
+            </div>
+          </div>
+          <p style="font-size: 14px; line-height: 1.6; opacity: 0.9;">
+            ยกระดับการเรียนการสอนยุคใหม่ ด้วยระบบติดตามผลงาน คะแนนกิจกรรม แบบทดสอบ และตัวละคร Pixel แฟนตาซีประจำตัวนักเรียน
+          </p>
+          <ul class="feature-list">
+            <li class="feature-item">
+              <span class="feature-icon">✓</span>
+              <span>ระบบสะสมคะแนนกิจกรรมและวิเคราะห์เกรดอัตโนมัติ</span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-icon">✓</span>
+              <span>ตัวละคร Pixel Art กว่า 14 อาชีพแฟนตาซี ไม่ซ้ำกันในห้อง</span>
+            </li>
+            <li class="feature-item">
+              <span class="feature-icon">✓</span>
+              <span>Leaderboard จัดอันดับผลการเรียนแบบเรียลไทม์</span>
+            </li>
+          </ul>
+        </div>
+        <p style="font-size: 12px; opacity: 0.7; margin-top: 20px;">Production Version 5.0 | Google Apps Script Backend</p>
+      </div>
+
+      <!-- Center Column: Login Forms -->
+      <div class="login-card">
+        <h3 style="font-size: 20px; margin-bottom: 20px; text-align: center;">เข้าสู่ระบบ</h3>
+        <div class="login-tabs">
+          <div class="login-tab active" onclick="switchLoginTab('teacher')">ครูผู้สอน</div>
+          <div class="login-tab" onclick="switchLoginTab('student')">นักเรียน</div>
+        </div>
+
+        <!-- Teacher Login Form -->
+        <form id="form-teacher-login" onsubmit="handleTeacherLogin(event)">
+          <div class="form-group">
+            <label>ชื่อผู้ใช้ (Username)</label>
+            <input type="text" id="teacher-username" class="form-control" placeholder="กรุณากรอกชื่อผู้ใช้ที่สมัครไว้" required value="admin">
+          </div>
+          <div class="form-group">
+            <label>รหัสผ่าน (Password)</label>
+            <input type="password" id="teacher-password" class="form-control" placeholder="กรุณากรอกรหัสผ่าน" required value="1234">
+          </div>
+          <div id="teacher-login-error" style="color: var(--danger); font-size: 13px; margin-bottom: 15px; display: none;"></div>
+          <button type="submit" id="btn-teacher-login" class="btn btn-primary btn-block">เข้าสู่ระบบครูผู้สอน</button>
+        </form>
+
+        <div id="backend-connection" class="badge badge-warning" style="display:block; text-align:center; margin:14px 0 0; padding:9px;">กำลังตรวจสอบการเชื่อมต่อ Apps Script...</div>
+        <button type="button" class="btn btn-secondary btn-block" style="margin-top:8px;" onclick="checkBackendConnection(true)">ทดสอบการเชื่อมต่ออีกครั้ง</button>
+
+        <div id="backend-connection" class="badge badge-warning" style="display:block; text-align:center; margin:14px 0 0; padding:9px;">กำลังตรวจสอบการเชื่อมต่อ Apps Script...</div>
+        <button type="button" class="btn btn-secondary btn-block" style="margin-top:8px;" onclick="checkBackendConnection(true)">ทดสอบการเชื่อมต่ออีกครั้ง</button>
+
+        <!-- Student Login Form -->
+        <form id="form-student-login" style="display: none;" onsubmit="handleStudentLogin(event)">
+          <div class="form-group">
+            <label>เลือกห้องเรียน</label>
+            <select id="student-login-class" class="form-control" onchange="onLoginClassChange()" required>
+              <option value="">-- กรุณาเลือกห้องเรียน --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>เลือกชื่อนักเรียน</label>
+            <select id="student-login-name" class="form-control" required disabled>
+              <option value="">-- กรุณาเลือกชื่อนักเรียน --</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">เข้าสู่ระบบนักเรียน</button>
+        </form>
+      </div>
+
+      <!-- Right Column: Leaderboard Frame -->
+      <div class="login-leaderboard">
+        <div class="leaderboard-header">
+          <span style="font-size: 24px;">🏆</span>
+          <div>
+            <h3 style="font-size: 18px;">Leaderboard</h3>
+            <p style="font-size: 12px; opacity: 0.85;">Top 3 คะแนนรวมแต่ละห้อง</p>
+          </div>
+        </div>
+        <div class="subject-tabs" id="lb-subject-tabs">
+          <div class="subject-tab active" onclick="filterLBSubject('ALL')">ทุกวิชา</div>
+        </div>
+        <div class="leaderboard-scroll" id="lb-scroll-container">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 2: Class Selection (Teacher) -->
+  <div id="screen-classes" class="screen">
+    <div class="app-header">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <div class="brand-icon" style="width: 40px; height: 40px; font-size: 18px; background: var(--primary); color: white;">SC</div>
+        <div>
+          <h2 style="font-size: 18px;">Smart Classroom</h2>
+          <p style="font-size: 12px; color: var(--text-muted);" id="header-teacher-name">ครูผู้สอน</p>
+        </div>
+      </div>
+      <button class="btn btn-secondary" onclick="logout()">ออกจากระบบ</button>
+    </div>
+    <div class="container">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <div>
+          <h1 style="font-size: 24px;">เลือกห้องเรียน</h1>
+          <p style="color: var(--text-muted); font-size: 14px;">เลือกห้องเรียนเพื่อบริหารจัดการรายวิชาและบันทึกคะแนน</p>
+        </div>
+        <button class="btn btn-primary" onclick="openAddClassModal()">＋ เพิ่มห้องเรียน</button>
+      </div>
+      <div class="class-grid" id="class-grid-container">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 3: Teacher Dashboard -->
+  <div id="screen-dashboard" class="screen">
+    <div class="app-header">
+      <div style="display: flex; align-items: center; gap: 15px;">
+        <button class="hamburger-btn" onclick="toggleSidebar()">☰</button>
+        <div>
+          <h2 style="font-size: 18px;" id="dash-room-title">ป.4/1 - วิทยาการคำนวณ</h2>
+          <p style="font-size: 12px; color: var(--text-muted);" id="dash-term-title">ภาคเรียน 1/2569</p>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 15px;">
+        <span id="sync-status" class="badge badge-success">บันทึกแล้ว</span>
+        <button class="btn btn-secondary" style="height: 36px; min-height: 36px; font-size: 13px;" onclick="syncNow()">Sync Now</button>
+        <button class="btn btn-secondary" style="height: 36px; min-height: 36px; font-size: 13px;" onclick="switchClassScreen()">เปลี่ยนห้อง</button>
+      </div>
+    </div>
+
+    <div class="dashboard-layout">
+      <!-- Sidebar -->
+      <div class="sidebar" id="app-sidebar">
+        <ul class="sidebar-menu">
+          <li class="sidebar-item active" onclick="switchNav('overview')">📊 หน้าหลัก</li>
+          <li class="sidebar-item" onclick="switchNav('students')">👨‍🎓 นักเรียน</li>
+          <li class="sidebar-item" onclick="switchNav('assignments')">📝 งานที่มอบหมาย</li>
+          <li class="sidebar-item" onclick="switchNav('grading')">✅ เช็กงาน / ให้คะแนน</li>
+          <li class="sidebar-item" onclick="switchNav('submissions-overview')">📋 ภาพรวมการส่งงาน</li>
+          <li class="sidebar-item" onclick="switchNav('activities')">⭐ คะแนนกิจกรรม</li>
+          <li class="sidebar-item" onclick="switchNav('tests')">🧪 แบบทดสอบ</li>
+          <li class="sidebar-item" onclick="switchNav('reports')">📈 สถิติและรายงาน</li>
+          <li class="sidebar-item" onclick="switchNav('settings')">⚙️ การตั้งค่า</li>
+          <li class="sidebar-item" onclick="logout()">🚪 ออกจากระบบ</li>
+        </ul>
+      </div>
+
+      <!-- Dynamic Main Content View -->
+      <div class="main-content" id="main-view-container">
+        <!-- Rendered View dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 4: Student Portal -->
+  <div id="screen-student-portal" class="screen">
+    <div class="app-header">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <div class="brand-icon" style="width: 40px; height: 40px; font-size: 18px; background: var(--primary); color: white;">SC</div>
+        <h2 style="font-size: 18px;">Smart Classroom - Student Portal</h2>
+      </div>
+      <button class="btn btn-secondary" onclick="logout()">ออกจากระบบ</button>
+    </div>
+    <div class="container" id="student-portal-container">
+      <!-- Rendered dynamically -->
+    </div>
+  </div>
+
+  <!-- Modal Component -->
+  <div id="app-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-title" style="font-size: 18px;">หัวข้อ Modal</h3>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body">
+        <!-- Modal body content -->
+      </div>
+      <div class="modal-footer" id="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal()">ยกเลิก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Character Popup Modal -->
+  <div id="avatar-popup" class="modal-overlay">
+    <div class="modal-content" style="max-width: 380px; text-align: center;">
+      <div class="modal-header" style="border: none; padding-bottom: 0;">
+        <h3>ข้อมูลนักเรียน</h3>
+        <button class="modal-close" onclick="closeAvatarPopup()">✕</button>
+      </div>
+      <div class="modal-body" id="avatar-popup-body">
+        <!-- Content rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Smart Classroom Engine Version 5.0
+     */
+
+    // Global Application State
+    let state = defaultState();
+    let currentUser = null; // { role: 'teacher' | 'student', username: '', studentId: '', currentClassId: '' }
+    let activeNav = 'overview';
+    let saveTimeout = null;
+
+    // 14 Fantasy Job Definitions & Colors
+    const JOBS = [
+      { id: 0, name: 'Warrior', title: 'นักรบ', color: '#DC2626', weapon: 'sword' },
+      { id: 1, name: 'Mage', title: 'จอมเวท', color: '#7C3AED', weapon: 'staff' },
+      { id: 2, name: 'Archer', title: 'นักธนู', color: '#059669', weapon: 'bow' },
+      { id: 3, name: 'Rogue', title: 'จอมโจร', color: '#2563EB', weapon: 'dagger' },
+      { id: 4, name: 'Cleric', title: 'นักบวช', color: '#D97706', weapon: 'holy' },
+      { id: 5, name: 'Knight', title: 'อัศวิน', color: '#475569', weapon: 'shield' },
+      { id: 6, name: 'Druid', title: 'ดรูอิด', color: '#16A34A', weapon: 'nature' },
+      { id: 7, name: 'Paladin', title: 'พาลาดิน', color: '#DB2777', weapon: 'hammer' },
+      { id: 8, name: 'Bard', title: 'กวีพเนจร', color: '#EA580C', weapon: 'lute' },
+      { id: 9, name: 'Monk', title: 'นักสู้', color: '#CA8A04', weapon: 'fist' },
+      { id: 10, name: 'Necromancer', title: 'เนโครแมนเซอร์', color: '#4C1D95', weapon: 'scythe' },
+      { id: 11, name: 'Alchemist', title: 'นักเล่นแร่แปรธาตุ', color: '#0891B2', weapon: 'potion' },
+      { id: 12, name: 'Samurai', title: 'ซามูไร', color: '#991B1B', weapon: 'katana' },
+      { id: 13, name: 'Gunner', title: 'มือปืนแฟนตาซี', color: '#4338CA', weapon: 'gun' }
+    ];
+
+    function defaultState() {
+      return {
+        classes: [],
+        students: [],
+        assignments: [],
+        submissions: {},
+        activities: [],
+        tests: [],
+        settings: {
+          systemTitle: 'Smart Classroom',
+          subjectName: 'วิทยาการคำนวณ',
+          term: '1/2569',
+          teacherName: 'ครูผู้สอน',
+          schoolName: 'โรงเรียนสมาร์ทวิทยา',
+          weightAssignment: 60,
+          weightActivity: 30,
+          weightTest: 10,
+          passThreshold: 60,
+          latePenaltyPercent: 10,
+          unsubmittedPenalty: 0,
+          absencePenalty: 0
+        }
+      };
+    }
+
+    function normalizeState(s) {
+      if (!s) return defaultState();
+      s.classes = s.classes || [];
+      s.students = s.students || [];
+      s.assignments = s.assignments || [];
+      s.submissions = s.submissions || {};
+      s.activities = s.activities || [];
+      s.tests = s.tests || [];
+      s.settings = s.settings || defaultState().settings;
+      return s;
+    }
+
+    // Initialize App
+    window.addEventListener('DOMContentLoaded', () => {
+      loadLocalState();
+      ensureAllStudentsHaveAvatars();
+      setupLoginDropdowns();
+      renderLoginLeaderboard();
+      loadPublicBootstrap();
+      checkBackendConnection(false);
+      
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeModal();
+          closeAvatarPopup();
+        }
+      });
+    });
+
+    // Backend connection health check
+    function loadPublicBootstrap() {
+      if (!(typeof google !== 'undefined' && google.script && google.script.run)) return;
+      google.script.run.withSuccessHandler(function (res) {
+        if (!res || !res.success) return;
+        state.classes = (res.classes || []).map(c => ({ id: c.id, name: c.name, level: c.level, subject: c.subject, term: c.semester, color: c.color }));
+        state.students = (res.students || []).map(s => ({ id: s.id, name: s.name, className: s.className, room: s.room, no: s.no, avatarIndex: s.avatarIndex, activity: 0, test: 0, penalty: 0 }));
+        setupLoginDropdowns();
+        renderLoginLeaderboard();
+      }).withFailureHandler(function (err) {
+        console.warn('Public bootstrap failed', err);
+      }).getPublicBootstrap();
+    }
+
+    function setBackendStatus(message, type) {
+      const el = document.getElementById('backend-connection');
+      if (!el) return;
+      el.textContent = message;
+      el.className = 'badge ' + (type === 'ok' ? 'badge-success' : type === 'bad' ? 'badge-danger' : 'badge-warning');
+    }
+
+    function checkBackendConnection(showAlert) {
+      setBackendStatus('กำลังตรวจสอบการเชื่อมต่อ Apps Script...', 'wait');
+      if (!(typeof google !== 'undefined' && google.script && google.script.run)) {
+        setBackendStatus('ไม่พบ Google Apps Script Runtime — กรุณาเปิดผ่าน URL ของ Web App', 'bad');
+        if (showAlert) alert('ไม่พบการเชื่อมต่อ Google Apps Script กรุณาเปิด URL ของ Web App ที่ Deploy แล้ว');
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (res && res.success) {
+            setBackendStatus('เชื่อมต่อ Apps Script และ Google Sheets สำเร็จ · ' + new Date().toLocaleTimeString('th-TH'), 'ok');
+            if (showAlert) alert('เชื่อมต่อ Apps Script และ Google Sheets สำเร็จ');
+          } else {
+            setBackendStatus('Apps Script ตอบกลับ แต่ตรวจสอบชีตไม่สำเร็จ', 'bad');
+            if (showAlert) alert((res && res.message) || 'ตรวจสอบการเชื่อมต่อไม่สำเร็จ');
+          }
+        })
+        .withFailureHandler(function (err) {
+          setBackendStatus('เชื่อมต่อล้มเหลว: ' + (err && err.message ? err.message : 'ไม่ทราบสาเหตุ'), 'bad');
+          if (showAlert) alert('เชื่อมต่อล้มเหลว กรุณาตรวจสอบสิทธิ์และการ Deploy Apps Script');
+        })
+        .pingBackend();
+    }
+
+    // Backend connection health check
+    function setBackendStatus(message, type) {
+      const el = document.getElementById('backend-connection');
+      if (!el) return;
+      el.textContent = message;
+      el.className = 'badge ' + (type === 'ok' ? 'badge-success' : type === 'bad' ? 'badge-danger' : 'badge-warning');
+    }
+
+    function checkBackendConnection(showAlert) {
+      setBackendStatus('กำลังตรวจสอบการเชื่อมต่อ Apps Script...', 'wait');
+      if (!(typeof google !== 'undefined' && google.script && google.script.run)) {
+        setBackendStatus('ไม่พบ Google Apps Script Runtime — กรุณาเปิดผ่าน URL ของ Web App', 'bad');
+        if (showAlert) alert('ไม่พบการเชื่อมต่อ Google Apps Script กรุณาเปิด URL ของ Web App ที่ Deploy แล้ว');
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (res && res.success) {
+            setBackendStatus('เชื่อมต่อ Apps Script และ Google Sheets สำเร็จ · ' + new Date().toLocaleTimeString('th-TH'), 'ok');
+            if (showAlert) alert('เชื่อมต่อ Apps Script และ Google Sheets สำเร็จ');
+          } else {
+            setBackendStatus('Apps Script ตอบกลับ แต่ตรวจสอบชีตไม่สำเร็จ', 'bad');
+            if (showAlert) alert((res && res.message) || 'ตรวจสอบการเชื่อมต่อไม่สำเร็จ');
+          }
+        })
+        .withFailureHandler(function (err) {
+          setBackendStatus('เชื่อมต่อล้มเหลว: ' + (err && err.message ? err.message : 'ไม่ทราบสาเหตุ'), 'bad');
+          if (showAlert) alert('เชื่อมต่อล้มเหลว กรุณาตรวจสอบสิทธิ์และการ Deploy Apps Script');
+        })
+        .pingBackend();
+    }
+
+    // Local Storage & Backend Persistence
+    const LOCAL_STORAGE_KEY = 'smart_classroom_production_v5';
+
+    function saveLocal() {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state));
+        updateSyncStatus('บันทึกแล้ว', 'badge-success');
+      } catch(e) {
+        console.error('LocalStorage save failed', e);
+      }
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (raw) {
+          state = normalizeState(JSON.parse(raw));
+        }
+      } catch(e) {
+        state = defaultState();
+      }
+    }
+
+    function queueRemoteSave() {
+      saveLocal();
+      updateSyncStatus('กำลังบันทึก...', 'badge-warning');
+      if (saveTimeout) clearTimeout(saveTimeout);
+      saveTimeout = setTimeout(() => {
+        if (typeof google !== 'undefined' && google.script && google.script.run) {
+          google.script.run
+            .withSuccessHandler((res) => {
+              if (res && res.success) {
+                updateSyncStatus('บันทึกแล้ว', 'badge-success');
+              } else {
+                updateSyncStatus('ออฟไลน์ — เก็บข้อมูลในเครื่อง', 'badge-gray');
+              }
+            })
+            .withFailureHandler(() => {
+              updateSyncStatus('ออฟไลน์ — เก็บข้อมูลในเครื่อง', 'badge-gray');
+            })
+            .saveState(state, currentUser ? currentUser.sessionToken : '');
+        } else {
+          updateSyncStatus('บันทึกแล้ว (Local)', 'badge-success');
+        }
+      }, 1200);
+    }
+
+    function syncNow() {
+      queueRemoteSave();
+    }
+
+    function updateSyncStatus(text, badgeClass) {
+      const el = document.getElementById('sync-status');
+      if (el) {
+        el.textContent = text;
+        el.className = 'badge ' + badgeClass;
+      }
+    }
+
+    // ----------------------------------------------------
+    // Pixel Art Character Engine (Inline SVG Generation)
+    // ----------------------------------------------------
+
+    function getAvatarJob(index) {
+      const jobIdx = Math.abs(Number(index) || 0) % JOBS.length;
+      return JOBS[jobIdx];
+    }
+
+    function getAvatarVariant(avatarIndex) {
+      const idx = Math.abs(Number(avatarIndex) || 0);
+      const job = getAvatarJob(idx);
+      
+      const skinPalettes = ['#FFD1B3', '#F3C59D', '#E0A96D', '#C68642', '#8D5524'];
+      const hairColors = ['#1E293B', '#B45309', '#D97706', '#DC2626', '#475569', '#7C3AED'];
+      const coatColors = [job.color, '#2563EB', '#059669', '#D97706', '#DC2626', '#475569', '#7C3AED', '#DB2777'];
+      
+      return {
+        job: job,
+        skin: skinPalettes[idx % skinPalettes.length],
+        hair: hairColors[(idx * 3) % hairColors.length],
+        coat: coatColors[(idx * 2) % coatColors.length],
+        pant: '#1E293B',
+        shoe: '#475569'
+      };
+    }
+
+    function renderStudentAvatar(avatarIndex, options = {}) {
+      const v = getAvatarVariant(avatarIndex);
+      const size = options.size || 64;
+      const job = v.job;
+
+      // Pure crisp pixel art SVG. Legs & feet connected firmly.
+      // Upper body moves in .idle-anim keyframe. Legs stay fixed on floor!
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 32 32" shape-rendering="crispEdges" style="image-rendering: pixelated; display: block; margin: 0 auto;">
+          <!-- Soft Floor Shadow (Subtle Ellipse) -->
+          <ellipse cx="16" cy="30" rx="9" ry="2" fill="rgba(0,0,0,0.18)" />
+
+          <!-- FIXED LOWER BODY (Legs & Shoes) - Connected firmly, no animation -->
+          <g class="lower-body">
+            <!-- Left Leg & Shoe -->
+            <rect x="11" y="24" width="4" height="4" fill="${v.pant}" />
+            <rect x="10" y="27" width="5" height="3" fill="${v.shoe}" />
+            <!-- Right Leg & Shoe -->
+            <rect x="17" y="24" width="4" height="4" fill="${v.pant}" />
+            <rect x="17" y="27" width="5" height="3" fill="${v.shoe}" />
+          </g>
+
+          <!-- UPPER BODY (Head, Torso, Arms & Weapon) - Breathing Idle Anim -->
+          <g class="idle-anim">
+            <!-- Torso / Armor (Connected to legs at y=24) -->
+            <rect x="10" y="16" width="12" height="8" fill="${v.coat}" />
+            <rect x="13" y="17" width="6" height="7" fill="rgba(255,255,255,0.2)" />
+
+            <!-- Head & Neck -->
+            <rect x="9" y="7" width="14" height="10" fill="${v.skin}" />
+            <!-- Eyes -->
+            <rect x="11" y="11" width="3" height="3" fill="#0F172A" />
+            <rect x="12" y="11" width="1" height="1" fill="#FFFFFF" />
+            <rect x="18" y="11" width="3" height="3" fill="#0F172A" />
+            <rect x="19" y="11" width="1" height="1" fill="#FFFFFF" />
+            <!-- Cheeks -->
+            <rect x="10" y="13" width="2" height="1" fill="#F43F5E" opacity="0.6" />
+            <rect x="20" y="13" width="2" height="1" fill="#F43F5E" opacity="0.6" />
+
+            <!-- Job Specific Headgear / Hair -->
+            ${renderJobHeadgear(job.id, v.hair, v.coat)}
+
+            <!-- Arms & Weapon -->
+            <rect x="7" y="17" width="3" height="5" fill="${v.coat}" />
+            <rect x="22" y="17" width="3" height="5" fill="${v.coat}" />
+            <rect x="7" y="21" width="3" height="2" fill="${v.skin}" />
+            <rect x="22" y="21" width="3" height="2" fill="${v.skin}" />
+
+            ${renderJobWeapon(job.id, v.coat)}
+          </g>
+        </svg>
+      `;
+    }
+
+    function renderJobHeadgear(jobId, hairColor, coatColor) {
+      switch(jobId) {
+        case 0: // Warrior: Helmet
+          return `<rect x="8" y="5" width="16" height="4" fill="#94A3B8" />
+                  <rect x="14" y="3" width="4" height="3" fill="#DC2626" />`;
+        case 1: // Mage: Wizard Hat
+          return `<polygon points="16,1 8,7 24,7" fill="#7C3AED" />
+                  <rect x="6" y="6" width="20" height="2" fill="#F59E0B" />`;
+        case 2: // Archer: Green Hood & Feather
+          return `<rect x="8" y="5" width="16" height="4" fill="#059669" />
+                  <polygon points="22,2 24,6 20,6" fill="#F59E0B" />`;
+        case 3: // Rogue: Mask & Hood
+          return `<rect x="8" y="5" width="16" height="4" fill="#1E293B" />
+                  <rect x="9" y="13" width="14" height="3" fill="#1E293B" />`;
+        case 4: // Cleric: Crown / Circlet
+          return `<rect x="8" y="6" width="16" height="2" fill="#F59E0B" />
+                  <rect x="15" y="4" width="2" height="3" fill="#F59E0B" />`;
+        case 5: // Knight: Full Plate Visor
+          return `<rect x="8" y="4" width="16" height="5" fill="#64748B" />
+                  <rect x="10" y="8" width="12" height="2" fill="#1E293B" />`;
+        default: // Hair
+          return `<rect x="8" y="5" width="16" height="4" fill="${hairColor}" />
+                  <rect x="7" y="7" width="3" height="5" fill="${hairColor}" />`;
+      }
+    }
+
+    function renderJobWeapon(jobId, coatColor) {
+      switch(jobId) {
+        case 0: // Sword & Shield
+          return `<rect x="4" y="14" width="2" height="10" fill="#CBD5E1" />
+                  <rect x="24" y="16" width="5" height="7" fill="#DC2626" />`;
+        case 1: // Staff with Orb
+          return `<rect x="25" y="10" width="2" height="15" fill="#78350F" />
+                  <circle cx="26" cy="9" r="3" fill="#6EE7B7" />`;
+        case 2: // Bow
+          return `<path d="M 25 12 Q 28 17 25 23" stroke="#78350F" stroke-width="2" fill="none" />`;
+        case 3: // Dual Daggers
+          return `<rect x="5" y="16" width="2" height="6" fill="#94A3B8" />
+                  <rect x="25" y="16" width="2" height="6" fill="#94A3B8" opacity="0.9" />`;
+        default:
+          return `<rect x="25" y="14" width="2" height="10" fill="#F59E0B" />`;
+      }
+    }
+
+    // Avatar Uniqueness Logic per Class
+    function getUsedAvatarIndexes(className) {
+      return state.students
+        .filter(s => s.className === className && s.avatarIndex !== undefined && s.avatarIndex !== null)
+        .map(s => Number(s.avatarIndex));
+    }
+
+    function findAvailableAvatarIndex(className) {
+      const used = getUsedAvatarIndexes(className);
+      for (let i = 0; i < 140; i++) {
+        if (!used.includes(i)) return i;
+      }
+      return used.length; // Fallback
+    }
+
+    function assignUniqueAvatarForStudent(student, className) {
+      if (student.avatarIndex === undefined || student.avatarIndex === null) {
+        student.avatarIndex = findAvailableAvatarIndex(className);
+      }
+    }
+
+    function ensureUniqueAvatarsForClass(className) {
+      const classStudents = state.students.filter(s => s.className === className);
+      const used = new Set();
+      classStudents.forEach(s => {
+        if (s.avatarIndex === undefined || s.avatarIndex === null || used.has(Number(s.avatarIndex))) {
+          s.avatarIndex = findAvailableAvatarIndex(className);
+        }
+        used.add(Number(s.avatarIndex));
+      });
+    }
+
+    function ensureAllStudentsHaveAvatars() {
+      const classes = Array.from(new Set(state.students.map(s => s.className)));
+      classes.forEach(c => ensureUniqueAvatarsForClass(c));
+    }
+
+    // Helper Functions
+    function safeNumber(val) {
+      const n = Number(val);
+      return isNaN(n) ? 0 : n;
+    }
+
+    function clamp(val, min, max) {
+      return Math.min(Math.max(val, min), max);
+    }
+
+    function formatScore(val) {
+      const n = safeNumber(val);
+      return Number.isInteger(n) ? n.toString() : n.toFixed(1);
+    }
+
+    function formatPercent(val) {
+      return safeNumber(val).toFixed(1) + '%';
+    }
+
+    function totalScore(student) {
+      const st = student;
+      const set = state.settings;
+      const assignW = safeNumber(set.weightAssignment) || 60;
+      const actW = safeNumber(set.weightActivity) || 30;
+      const testW = safeNumber(set.weightTest) || 10;
+
+      // Calculate assignment %
+      const studentAssignments = state.assignments.filter(a => a.className === st.className);
+      let earned = 0, maxTotal = 0;
+      studentAssignments.forEach(assign => {
+        const sub = getStudentSubmission(assign.id, st.id);
+        earned += safeNumber(sub.netScore);
+        maxTotal += safeNumber(assign.maxScore);
+      });
+      const assignPct = maxTotal > 0 ? (earned / maxTotal) * 100 : 0;
+
+      // Activity %
+      const actPct = clamp((safeNumber(st.activity) / 100) * 100, 0, 100);
+      
+      // Test %
+      const testPct = clamp(safeNumber(st.test), 0, 100);
+
+      const penalty = safeNumber(st.penalty);
+      const rawTotal = (assignPct * assignW / 100) + (actPct * actW / 100) + (testPct * testW / 100) - penalty;
+      return clamp(rawTotal, 0, 100);
+    }
+
+    function gradeOf(score) {
+      const s = safeNumber(score);
+      if (s >= 80) return 'A';
+      if (s >= 70) return 'B';
+      if (s >= 60) return 'C';
+      if (s >= 50) return 'D';
+      return 'F';
+    }
+
+    // ----------------------------------------------------
+    // Authentication & Navigation Handlers
+    // ----------------------------------------------------
+
+    function switchLoginTab(tab) {
+      document.querySelectorAll('.login-tab').forEach(t => t.classList.remove('active'));
+      if (tab === 'teacher') {
+        document.querySelectorAll('.login-tab')[0].classList.add('active');
+        document.getElementById('form-teacher-login').style.display = 'block';
+        document.getElementById('form-student-login').style.display = 'none';
+      } else {
+        document.querySelectorAll('.login-tab')[1].classList.add('active');
+        document.getElementById('form-teacher-login').style.display = 'none';
+        document.getElementById('form-student-login').style.display = 'block';
+      }
+    }
+
+    function setupLoginDropdowns() {
+      const classSelect = document.getElementById('student-login-class');
+      if (!classSelect) return;
+      classSelect.innerHTML = '<option value="">-- กรุณาเลือกห้องเรียน --</option>';
+      state.classes.forEach(c => {
+        classSelect.innerHTML += `<option value="${c.name}">${c.name} - ${c.subject}</option>`;
+      });
+    }
+
+    function onLoginClassChange() {
+      const className = document.getElementById('student-login-class').value;
+      const studentSelect = document.getElementById('student-login-name');
+      studentSelect.innerHTML = '<option value="">-- กรุณาเลือกชื่อนักเรียน --</option>';
+      
+      if (!className) {
+        studentSelect.disabled = true;
+        return;
+      }
+
+      const roomStudents = state.students.filter(s => s.className === className);
+      if (roomStudents.length === 0) {
+        studentSelect.innerHTML = '<option value="">-- ไม่มีนักเรียนในห้องนี้ --</option>';
+        studentSelect.disabled = true;
+      } else {
+        roomStudents.forEach(s => {
+          studentSelect.innerHTML += `<option value="${s.id}">เลขที่ ${s.no} ${s.name}</option>`;
+        });
+        studentSelect.disabled = false;
+      }
+    }
+
+    function handleTeacherLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('teacher-username').value.trim();
+      const p = document.getElementById('teacher-password').value.trim();
+      const errEl = document.getElementById('teacher-login-error');
+      const btn = document.getElementById('btn-teacher-login');
+
+      errEl.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'กำลังตรวจสอบ...';
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler((res) => {
+            btn.disabled = false;
+            btn.textContent = 'เข้าสู่ระบบครูผู้สอน';
+            if (res && res.authenticated) {
+              currentUser = { role: 'teacher', username: res.username, sessionToken: res.sessionToken };
+              btn.disabled = true; btn.textContent = 'กำลังโหลดข้อมูลจาก Google Sheets...';
+              google.script.run
+                .withSuccessHandler((stateRes) => {
+                  btn.disabled = false; btn.textContent = 'เข้าสู่ระบบครูผู้สอน';
+                  if (!stateRes || !stateRes.success || !stateRes.state) {
+                    currentUser = null;
+                    errEl.textContent = 'เข้าสู่ระบบได้ แต่โหลดข้อมูลจาก Google Sheets ไม่สำเร็จ';
+                    errEl.style.display = 'block';
+                    return;
+                  }
+                  state = normalizeState(stateRes.state);
+                  saveLocal();
+                  ensureAllStudentsHaveAvatars();
+                  setupLoginDropdowns();
+                  renderLoginLeaderboard();
+                  showScreen('screen-classes');
+                  renderClassSelectionScreen();
+                })
+                .withFailureHandler((loadErr) => {
+                  btn.disabled = false; btn.textContent = 'เข้าสู่ระบบครูผู้สอน';
+                  currentUser = null;
+                  errEl.textContent = 'โหลดข้อมูลจาก Google Sheets ไม่สำเร็จ: ' + (loadErr && loadErr.message ? loadErr.message : '');
+                  errEl.style.display = 'block';
+                })
+                .getState(res.sessionToken);
+            } else {
+              errEl.textContent = (res && res.message) ? res.message : 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง';
+              errEl.style.display = 'block';
+            }
+          })
+          .withFailureHandler((err) => {
+            btn.disabled = false;
+            btn.textContent = 'เข้าสู่ระบบครูผู้สอน';
+            errEl.textContent = 'เกิดข้อผิดพลาดในการเชื่อมต่อ';
+            errEl.style.display = 'block';
+          })
+          .verifyTeacherLogin(u, p);
+      } else {
+        // Fallback for local testing
+        btn.disabled = false;
+        btn.textContent = 'เข้าสู่ระบบครูผู้สอน';
+        if (u === 'admin' && p === '1234') {
+          currentUser = { role: 'teacher', username: 'อนุกูล', sessionToken: 'local-token-123' };
+          showScreen('screen-classes');
+          renderClassSelectionScreen();
+        } else {
+          errEl.textContent = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง';
+          errEl.style.display = 'block';
+        }
+      }
+    }
+
+    function handleStudentLogin(e) {
+      e.preventDefault();
+      const studentId = document.getElementById('student-login-name').value;
+      const student = state.students.find(s => s.id === studentId);
+      if (!student) return;
+      if (!(typeof google !== 'undefined' && google.script && google.script.run)) {
+        currentUser = { role: 'student', studentId: student.id, currentClassId: student.className };
+        showScreen('screen-student-portal'); renderStudentPortal(); return;
+      }
+      const button = document.querySelector('#form-student-login button[type="submit"]');
+      if (button) { button.disabled = true; button.textContent = 'กำลังโหลดงานจากระบบ...'; }
+      const classInfo = state.classes.find(c => c.name === student.className);
+      google.script.run.withSuccessHandler(function (res) {
+        if (button) { button.disabled = false; button.textContent = 'เข้าสู่ระบบนักเรียน'; }
+        if (!res || !res.success) { alert((res && res.message) || 'โหลดข้อมูลนักเรียนไม่สำเร็จ'); return; }
+        state.classes = [Object.assign({}, res.classInfo, { term: res.classInfo.semester })];
+        state.assignments = (res.assignments || []).map(a => ({
+          id: a.id, title: a.title, category: a.category, unit: a.unit, assignedDate: a.assignedDate,
+          dueDate: a.dueDate, maxScore: a.maxScore, className: a.className || res.student.className,
+          subject: res.classInfo.subject, resourceUrl: a.resourceUrl || '', resourceLink: a.resourceLink || ''
+        }));
+        state.submissions = {};
+        (res.assignments || []).forEach(a => {
+          state.submissions[a.id] = state.submissions[a.id] || {};
+          state.submissions[a.id][studentId] = {
+            assignmentId: a.id, studentId: studentId, status: a.status, rawScore: a.rawScore,
+            deduction: a.deduction, netScore: a.netScore, submittedDate: a.submittedDate,
+            note: a.note, fileUrl: a.fileUrl || '', fileName: a.fileName || '', linkUrl: a.linkUrl || ''
+          };
+        });
+        const existing = state.students.find(s => s.id === studentId) || {};
+        Object.assign(existing, res.student, { activity: res.activityTotal || 0, test: (res.summary && res.summary.testPercent) || 0 });
+        state.students = [existing];
+        state.activities = res.activities || [];
+        state.tests = res.tests || [];
+        currentUser = { role: 'student', studentId: studentId, currentClassId: res.classInfo.id };
+        showScreen('screen-student-portal'); renderStudentPortal();
+      }).withFailureHandler(function (err) {
+        if (button) { button.disabled = false; button.textContent = 'เข้าสู่ระบบนักเรียน'; }
+        alert('เชื่อมต่อระบบไม่ได้: ' + (err && err.message ? err.message : ''));
+      }).getStudentPortalData(classInfo ? classInfo.id : '', studentId);
+    }
+
+    function logout() {
+      if (currentUser && currentUser.sessionToken && typeof google !== 'undefined' && google.script) {
+        google.script.run.logoutTeacherSession(currentUser.sessionToken);
+      }
+      currentUser = null;
+      showScreen('screen-login');
+      renderLoginLeaderboard();
+    }
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(screenId);
+      if (target) target.classList.add('active');
+    }
+
+    // ----------------------------------------------------
+    // Leaderboard Functions
+    // ----------------------------------------------------
+
+    let selectedLBSubject = 'ALL';
+
+    function filterLBSubject(sub) {
+      selectedLBSubject = sub;
+      renderLoginLeaderboard();
+    }
+
+    function renderLoginLeaderboard() {
+      const container = document.getElementById('lb-scroll-container');
+      const tabsContainer = document.getElementById('lb-subject-tabs');
+      if (!container) return;
+
+      // Render Subject Tabs
+      const subjects = ['ALL', ...Array.from(new Set(state.classes.map(c => c.subject)))];
+      if (tabsContainer) {
+        tabsContainer.innerHTML = subjects.map(s => `
+          <div class="subject-tab ${selectedLBSubject === s ? 'active' : ''}" onclick="filterLBSubject('${s}')">
+            ${s === 'ALL' ? 'ทุกวิชา' : s}
+          </div>
+        `).join('');
+      }
+
+      if (state.classes.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state" style="color: white; opacity: 0.8;">
+            <div class="empty-icon">🏆</div>
+            <p style="font-size: 13px;">ยังไม่มีข้อมูลห้องเรียน</p>
+          </div>
+        `;
+        return;
+      }
+
+      let html = '';
+      const filteredClasses = selectedLBSubject === 'ALL' 
+        ? state.classes 
+        : state.classes.filter(c => c.subject === selectedLBSubject);
+
+      filteredClasses.forEach(c => {
+        const roomStudents = state.students.filter(s => s.className === c.name);
+        // Sort students by total score descending
+        roomStudents.sort((a, b) => totalScore(b) - totalScore(a));
+        const top3 = roomStudents.slice(0, 3);
+
+        html += `
+          <div class="lb-class-group">
+            <div class="lb-class-title">
+              <span>📍 ${c.name} - ${c.subject}</span>
+              <span style="font-size: 11px; opacity: 0.8;">${roomStudents.length} คน</span>
+            </div>
+        `;
+
+        if (top3.length === 0) {
+          html += `<p style="font-size: 12px; opacity: 0.7; text-align: center;">ยังไม่มีนักเรียนในห้องนี้</p>`;
+        } else {
+          top3.forEach((s, idx) => {
+            const scorePct = totalScore(s);
+            const job = getAvatarJob(s.avatarIndex);
+            html += `
+              <div class="lb-item">
+                <div class="lb-rank lb-rank-${idx + 1}">${idx + 1}</div>
+                <div class="lb-avatar" onclick="openLeaderboardPlayerPopup('${s.id}')">
+                  ${renderStudentAvatar(s.avatarIndex, { size: 44 })}
+                </div>
+                <div class="lb-info">
+                  <div class="lb-name">${s.name}</div>
+                  <div class="lb-job">${job.title} (${job.name})</div>
+                </div>
+                <div class="lb-score">${formatPercent(scorePct)}</div>
+              </div>
+            `;
+          });
+        }
+        html += `</div>`;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function openLeaderboardPlayerPopup(studentId) {
+      const student = state.students.find(s => s.id === studentId);
+      if (!student) return;
+
+      const roomStudents = state.students.filter(s => s.className === student.className);
+      roomStudents.sort((a, b) => totalScore(b) - totalScore(a));
+      const rank = roomStudents.findIndex(s => s.id === student.id) + 1;
+      const totalInClass = roomStudents.length;
+
+      const scorePct = totalScore(student);
+      const cls = state.classes.find(c => c.name === student.className) || { subject: state.settings.subjectName };
+      const job = getAvatarJob(student.avatarIndex);
+
+      const body = document.getElementById('avatar-popup-body');
+      body.innerHTML = `
+        <div style="background: linear-gradient(135deg, #4C1D95, #7F2BE3); color: white; border-radius: var(--radius-md); padding: 20px; margin-bottom: 15px;">
+          <div style="width: 100px; height: 100px; margin: 0 auto 10px;">
+            ${renderStudentAvatar(student.avatarIndex, { size: 100 })}
+          </div>
+          <div class="badge badge-warning" style="font-size: 14px; margin-bottom: 5px;">
+            อันดับที่ ${rank} / ${totalInClass} คน
+          </div>
+          <h3 style="font-size: 18px;">${student.name}</h3>
+          <p style="font-size: 13px; opacity: 0.9;">อาชีพ: ${job.title} (${job.name})</p>
+        </div>
+        <div style="text-align: left; font-size: 14px; line-height: 1.8;">
+          <p><strong>ชั้นเรียน:</strong> ${student.className}</p>
+          <p><strong>รายวิชา:</strong> ${cls.subject}</p>
+          <p><strong>คะแนนรวม:</strong> <span style="color: var(--primary); font-weight: 700; font-size: 18px;">${formatPercent(scorePct)}</span></p>
+          <p><strong>เกรด:</strong> <span class="badge badge-purple">${gradeOf(scorePct)}</span></p>
+        </div>
+      `;
+
+      document.getElementById('avatar-popup').classList.add('active');
+    }
+
+    function closeAvatarPopup() {
+      document.getElementById('avatar-popup').classList.remove('active');
+    }
+
+    // ----------------------------------------------------
+    // Teacher Class Selection Screen
+    // ----------------------------------------------------
+
+    function renderClassSelectionScreen() {
+      const container = document.getElementById('class-grid-container');
+      const teacherNameEl = document.getElementById('header-teacher-name');
+      if (teacherNameEl) teacherNameEl.textContent = state.settings.teacherName || 'ครูผู้สอน';
+
+      if (!container) return;
+
+      if (state.classes.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            <div class="empty-icon">📚</div>
+            <h3>ยังไม่มีห้องเรียนในระบบ</h3>
+            <p style="margin-bottom: 15px;">กดปุ่มด้านล่างเพื่อเพิ่มห้องเรียนแรกของคุณ</p>
+            <button class="btn btn-primary" onclick="openAddClassModal()">＋ เพิ่มห้องเรียน</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.classes.map(c => {
+        const roomStudents = state.students.filter(s => s.className === c.name);
+        let avgScore = 0;
+        let atRiskCount = 0;
+        if (roomStudents.length > 0) {
+          const totalSum = roomStudents.reduce((acc, s) => acc + totalScore(s), 0);
+          avgScore = totalSum / roomStudents.length;
+          atRiskCount = roomStudents.filter(s => totalScore(s) < (safeNumber(state.settings.passThreshold) || 60)).length;
+        }
+
+        return `
+          <div class="class-card">
+            <div class="class-card-header" style="background: ${c.color || '#7F2BE3'};">
+              <div>
+                <h3 style="font-size: 20px;">${c.name}</h3>
+                <p style="font-size: 13px; opacity: 0.9;">${c.subject}</p>
+              </div>
+              <span class="badge badge-gray" style="background: rgba(255,255,255,0.2); color: white;">${c.term}</span>
+            </div>
+            <div style="padding: 20px; flex: 1;">
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; font-size: 13px;">
+                <div>นักเรียน: <strong>${roomStudents.length} คน</strong></div>
+                <div>คะแนนเฉลี่ย: <strong>${formatPercent(avgScore)}</strong></div>
+                <div>นักเรียนเสี่ยง: <strong style="color: var(--danger);">${atRiskCount} คน</strong></div>
+                <div>ระดับชั้น: <strong>${c.level}</strong></div>
+              </div>
+              <div style="display: flex; gap: 10px;">
+                <button class="btn btn-primary" style="flex: 1;" onclick="enterClass('${c.id}')">เข้าสู่ห้องเรียน</button>
+                <button class="btn btn-danger" style="width: 44px; padding: 0;" onclick="deleteClass('${c.id}')">🗑️</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openAddClassModal() {
+      openModal('เพิ่มห้องเรียนใหม่', `
+        <form id="form-add-class" onsubmit="handleAddClass(event)">
+          <div class="form-group">
+            <label>ชื่อห้องเรียน (เช่น ป.4/1)</label>
+            <input type="text" id="cls-name" class="form-control" placeholder="ป.4/1" required>
+          </div>
+          <div class="form-group">
+            <label>ระดับชั้น (เช่น ป.4)</label>
+            <input type="text" id="cls-level" class="form-control" placeholder="ป.4" required>
+          </div>
+          <div class="form-group">
+            <label>ชื่อรายวิชา</label>
+            <input type="text" id="cls-subject" class="form-control" placeholder="วิทยาการคำนวณ" value="${state.settings.subjectName || ''}" required>
+          </div>
+          <div class="form-group">
+            <label>ภาคเรียน</label>
+            <input type="text" id="cls-term" class="form-control" placeholder="1/2569" value="${state.settings.term || '1/2569'}" required>
+          </div>
+          <div class="form-group">
+            <label>สีประจำห้อง</label>
+            <input type="color" id="cls-color" class="form-control" value="#7F2BE3" style="height: 44px; padding: 4px;">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">บันทึกห้องเรียน</button>
+        </form>
+      `);
+    }
+
+    function handleAddClass(e) {
+      e.preventDefault();
+      const name = document.getElementById('cls-name').value.trim();
+      const level = document.getElementById('cls-level').value.trim();
+      const subject = document.getElementById('cls-subject').value.trim();
+      const term = document.getElementById('cls-term').value.trim();
+      const color = document.getElementById('cls-color').value;
+
+      if (!name || !subject) return;
+
+      if (state.classes.some(c => c.name === name)) {
+        alert('ชื่อห้องเรียนนี้มีในระบบแล้ว');
+        return;
+      }
+
+      const newClass = {
+        id: 'cls_' + Date.now(),
+        name: name,
+        level: level,
+        subject: subject,
+        term: term,
+        color: color
+      };
+
+      state.classes.push(newClass);
+      queueRemoteSave();
+      closeModal();
+      setupLoginDropdowns();
+      renderClassSelectionScreen();
+    }
+
+    function deleteClass(classId) {
+      if (!confirm('คุณต้องการลบห้องเรียนนี้ใช่หรือไม่? ข้อมูลนักเรียนและคะแนนจะถูกลบไปด้วย')) return;
+      const targetClass = state.classes.find(c => c.id === classId);
+      if (targetClass) {
+        state.students = state.students.filter(s => s.className !== targetClass.name);
+        state.classes = state.classes.filter(c => c.id !== classId);
+        queueRemoteSave();
+        setupLoginDropdowns();
+        renderClassSelectionScreen();
+      }
+    }
+
+    function enterClass(classId) {
+      const cls = state.classes.find(c => c.id === classId);
+      if (!cls) return;
+      currentUser.currentClassId = cls.id;
+      currentUser.currentClassName = cls.name;
+      
+      showScreen('screen-dashboard');
+      document.getElementById('dash-room-title').textContent = `${cls.name} - ${cls.subject}`;
+      document.getElementById('dash-term-title').textContent = `ภาคเรียน ${cls.term}`;
+      
+      switchNav('overview');
+    }
+
+    function switchClassScreen() {
+      showScreen('screen-classes');
+      renderClassSelectionScreen();
+    }
+
+    // ----------------------------------------------------
+    // Teacher Dashboard Views
+    // ----------------------------------------------------
+
+    function toggleSidebar() {
+      document.getElementById('app-sidebar').classList.toggle('open');
+    }
+
+    function switchNav(nav) {
+      activeNav = nav;
+      document.querySelectorAll('.sidebar-item').forEach(item => item.classList.remove('active'));
+      const activeItem = Array.from(document.querySelectorAll('.sidebar-item')).find(item => item.getAttribute('onclick').includes(nav));
+      if (activeItem) activeItem.classList.add('active');
+
+      const container = document.getElementById('main-view-container');
+      if (!container) return;
+
+      switch(nav) {
+        case 'overview': renderOverviewNav(container); break;
+        case 'students': renderStudentsNav(container); break;
+        case 'assignments': renderAssignmentsNav(container); break;
+        case 'grading': renderGradingNav(container); break;
+        case 'submissions-overview': renderSubmissionsOverviewNav(container); break;
+        case 'activities': renderActivitiesNav(container); break;
+        case 'tests': renderTestsNav(container); break;
+        case 'reports': renderReportsNav(container); break;
+        case 'settings': renderSettingsNav(container); break;
+        default: renderOverviewNav(container);
+      }
+    }
+
+    function getCurrentClass() {
+      return state.classes.find(c => c.id === currentUser.currentClassId) || state.classes[0];
+    }
+
+    // Nav 1: Overview
+    function renderOverviewNav(container) {
+      const currentClass = getCurrentClass();
+      if (!currentClass) {
+        container.innerHTML = '<p>กรุณาเลือกห้องเรียน</p>';
+        return;
+      }
+
+      const roomStudents = state.students.filter(s => s.className === currentClass.name);
+      const roomAssignments = state.assignments.filter(a => a.className === currentClass.name);
+      
+      let avgScore = 0;
+      let atRiskStudents = [];
+      if (roomStudents.length > 0) {
+        const sum = roomStudents.reduce((acc, s) => acc + totalScore(s), 0);
+        avgScore = sum / roomStudents.length;
+        const passThresh = safeNumber(state.settings.passThreshold) || 60;
+        atRiskStudents = roomStudents.filter(s => totalScore(s) < passThresh);
+      }
+
+      roomStudents.sort((a, b) => totalScore(b) - totalScore(a));
+      const top5 = roomStudents.slice(0, 5);
+
+      container.innerHTML = `
+        <h1 style="font-size: 24px; margin-bottom: 20px;">ภาพรวมห้องเรียน (${currentClass.name})</h1>
+        
+        <div class="dash-stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #EDE9FE; color: var(--primary);">👨‍🎓</div>
+            <div>
+              <div style="font-size: 13px; color: var(--text-muted);">นักเรียนทั้งหมด</div>
+              <div style="font-size: 22px; font-weight: 700;">${roomStudents.length} คน</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #DBEAFE; color: var(--secondary);">📝</div>
+            <div>
+              <div style="font-size: 13px; color: var(--text-muted);">งานที่มอบหมาย</div>
+              <div style="font-size: 22px; font-weight: 700;">${roomAssignments.length} ชิ้น</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #D1FAE5; color: var(--success);">📊</div>
+            <div>
+              <div style="font-size: 13px; color: var(--text-muted);">คะแนนเฉลี่ยรวม</div>
+              <div style="font-size: 22px; font-weight: 700;">${formatPercent(avgScore)}</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #FEE2E2; color: var(--danger);">⚠️</div>
+            <div>
+              <div style="font-size: 13px; color: var(--text-muted);">นักเรียนเสี่ยงติด F</div>
+              <div style="font-size: 22px; font-weight: 700; color: var(--danger);">${atRiskStudents.length} คน</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+          <!-- Top 5 Leaderboard -->
+          <div class="card">
+            <h3 style="font-size: 18px; margin-bottom: 15px;">🏆 Top 5 อันดับสูงสุดในห้อง</h3>
+            ${top5.length === 0 ? '<p class="empty-state">ยังไม่มีข้อมูลนักเรียน</p>' : top5.map((s, idx) => `
+              <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border-color);">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <span style="font-weight: 700; width: 20px;">${idx + 1}</span>
+                  <div style="width: 36px; height: 36px;">${renderStudentAvatar(s.avatarIndex, { size: 36 })}</div>
+                  <div>
+                    <div style="font-weight: 500; font-size: 14px;">${s.name}</div>
+                    <div style="font-size: 12px; color: var(--text-muted);">เลขที่ ${s.no}</div>
+                  </div>
+                </div>
+                <span class="badge badge-purple" style="font-weight: 700;">${formatPercent(totalScore(s))}</span>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- At Risk Alert -->
+          <div class="card">
+            <h3 style="font-size: 18px; margin-bottom: 15px; color: var(--danger);">⚠️ นักเรียนที่ต้องดูแลเป็นพิเศษ (&lt; ${state.settings.passThreshold || 60}%)</h3>
+            ${atRiskStudents.length === 0 ? '<p style="color: var(--success); text-align: center; padding: 20px;">🎉 ยอดเยี่ยม! ไม่มีนักเรียนต่ำกว่าเกณฑ์</p>' : atRiskStudents.map(s => `
+              <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border-color);">
+                <div>
+                  <div style="font-weight: 500; font-size: 14px;">${s.name} (เลขที่ ${s.no})</div>
+                  <div style="font-size: 12px; color: var(--danger);">คะแนนปัจจุบัน: ${formatPercent(totalScore(s))}</div>
+                </div>
+                <span class="badge badge-danger">เสี่ยง</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // Nav 2: Student Management
+    function renderStudentsNav(container) {
+      const currentClass = getCurrentClass();
+      const roomStudents = state.students.filter(s => s.className === currentClass.name);
+
+      container.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <h1 style="font-size: 24px;">จัดการรายชื่อนักเรียน (${currentClass.name})</h1>
+          <div style="display: flex; gap: 10px;">
+            <button class="btn btn-secondary" onclick="exportStudentsCSV()">📥 ส่งออก CSV</button>
+            <button class="btn btn-primary" onclick="openAddStudentModal()">＋ เพิ่มนักเรียน</button>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 60px;">ตัวละคร</th>
+                <th style="width: 60px;">เลขที่</th>
+                <th>ชื่อ - นามสกุล</th>
+                <th>เพศ</th>
+                <th>คะแนนกิจกรรม</th>
+                <th>คะแนนแบบทดสอบ</th>
+                <th>คะแนนรวม</th>
+                <th>เกรด</th>
+                <th style="width: 100px;">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${roomStudents.length === 0 ? `
+                <tr><td colspan="9" class="empty-state">ยังไม่มีนักเรียนในห้องนี้</td></tr>
+              ` : roomStudents.map(s => {
+                const scorePct = totalScore(s);
+                return `
+                  <tr>
+                    <td><div style="width: 40px; height: 40px;">${renderStudentAvatar(s.avatarIndex, { size: 40 })}</div></td>
+                    <td>${s.no}</td>
+                    <td><strong>${s.name}</strong></td>
+                    <td>${s.gender}</td>
+                    <td>${formatScore(s.activity)}</td>
+                    <td>${formatScore(s.test)}</td>
+                    <td><strong style="color: var(--primary);">${formatPercent(scorePct)}</strong></td>
+                    <td><span class="badge badge-purple">${gradeOf(scorePct)}</span></td>
+                    <td>
+                      <button class="btn btn-danger" style="height: 32px; min-height: 32px; padding: 0 10px; font-size: 12px;" onclick="deleteStudent('${s.id}')">ลบ</button>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function openAddStudentModal() {
+      const currentClass = getCurrentClass();
+      openModal('เพิ่มนักเรียนใหม่', `
+        <form id="form-add-student" onsubmit="handleAddStudent(event)">
+          <div class="form-group">
+            <label>เลขที่</label>
+            <input type="number" id="std-no" class="form-control" required min="1" value="${state.students.filter(s => s.className === currentClass.name).length + 1}">
+          </div>
+          <div class="form-group">
+            <label>ชื่อ - นามสกุล</label>
+            <input type="text" id="std-name" class="form-control" placeholder="เด็กชาย / เด็กหญิง / นาย / นางสาว" required>
+          </div>
+          <div class="form-group">
+            <label>เพศ</label>
+            <select id="std-gender" class="form-control">
+              <option value="ชาย">ชาย</option>
+              <option value="หญิง">หญิง</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">บันทึกนักเรียน</button>
+        </form>
+      `);
+    }
+
+    function handleAddStudent(e) {
+      e.preventDefault();
+      const currentClass = getCurrentClass();
+      const no = safeNumber(document.getElementById('std-no').value);
+      const name = document.getElementById('std-name').value.trim();
+      const gender = document.getElementById('std-gender').value;
+
+      if (!name) return;
+
+      const newStudent = {
+        id: 'std_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+        name: name,
+        className: currentClass.name,
+        room: currentClass.name,
+        no: no,
+        gender: gender,
+        activity: 0,
+        test: 0,
+        penalty: 0,
+        avatarIndex: undefined
+      };
+
+      assignUniqueAvatarForStudent(newStudent, currentClass.name);
+      state.students.push(newStudent);
+
+      // Auto-create pending submissions for existing assignments in class
+      state.assignments.filter(a => a.className === currentClass.name).forEach(a => {
+        const subId = 'sub_' + a.id + '_' + newStudent.id;
+        state.submissions[subId] = {
+          assignmentId: a.id,
+          studentId: newStudent.id,
+          status: 'pending',
+          baseScore: 0,
+          penalty: 0,
+          netScore: 0,
+          submittedDate: '',
+          note: ''
+        };
+      });
+
+      queueRemoteSave();
+      closeModal();
+      switchNav('students');
+    }
+
+    function deleteStudent(studentId) {
+      if (!confirm('ยืนยันการลบนักเรียนคนนี้?')) return;
+      state.students = state.students.filter(s => s.id !== studentId);
+      // Clean submissions
+      Object.keys(state.submissions).forEach(k => {
+        if (state.submissions[k].studentId === studentId) {
+          delete state.submissions[k];
+        }
+      });
+      queueRemoteSave();
+      switchNav('students');
+    }
+
+    function exportStudentsCSV() {
+      const currentClass = getCurrentClass();
+      const roomStudents = state.students.filter(s => s.className === currentClass.name);
+      let csv = '\uFEFFเลขที่,ชื่อ-นามสกุล,เพศ,คะแนนกิจกรรม,คะแนนแบบทดสอบ,คะแนนรวม,เกรด\n';
+      roomStudents.forEach(s => {
+        const scorePct = totalScore(s);
+        csv += `"${s.no}","${s.name}","${s.gender}","${formatScore(s.activity)}","${formatScore(s.test)}","${formatPercent(scorePct)}","${gradeOf(scorePct)}"\n`;
+      });
+      
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Student_Report_${currentClass.name}_${currentClass.subject}.csv`;
+      link.click();
+    }
+
+    // Nav 3: Assignments
+    function renderAssignmentsNav(container) {
+      const currentClass = getCurrentClass();
+      const roomAssignments = state.assignments.filter(a => a.className === currentClass.name);
+
+      container.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <h1 style="font-size: 24px;">งานที่มอบหมาย (${currentClass.name})</h1>
+          <button class="btn btn-primary" onclick="openAddAssignmentModal()">＋ มอบหมายงานใหม่</button>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px;">
+          ${roomAssignments.length === 0 ? `
+            <div class="empty-state" style="grid-column: 1 / -1;">ยังไม่มีงานที่มอบหมายในห้องนี้</div>
+          ` : roomAssignments.map(a => `
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                <span class="badge badge-purple">${a.category}</span>
+                <span style="font-size: 13px; color: var(--text-muted);">คะแนนเต็ม: ${a.maxScore}</span>
+              </div>
+              <h3 style="font-size: 18px; margin-bottom: 8px;">${a.title}</h3>
+              <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">หน่วยการเรียนรู้: ${a.unit || '-'}</p>
+              ${a.resourceUrl ? `<p style="margin:8px 0;"><a href="${a.resourceUrl}" target="_blank" rel="noopener">📎 เปิดไฟล์/เอกสารประกอบงาน</a></p>` : ''}
+              ${a.resourceLink ? `<p style="margin:8px 0;"><a href="${a.resourceLink}" target="_blank" rel="noopener">🔗 ลิงก์ประกอบงาน</a></p>` : ''}
+              <div style="font-size: 13px; border-top: 1px solid var(--border-color); padding-top: 10px; display: flex; justify-content: space-between;">
+                <span>มอบหมาย: ${a.assignedDate}</span>
+                <span style="color: var(--danger);">กำหนดส่ง: ${a.dueDate}</span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function openAddAssignmentModal() {
+      const currentClass = getCurrentClass();
+      openModal('มอบหมายงานใหม่', `
+        <form id="form-add-assignment" onsubmit="handleAddAssignment(event)">
+          <div class="form-group">
+            <label>ชื่องาน</label>
+            <input type="text" id="asgn-title" class="form-control" placeholder="เช่น ใบงานที่ 1 การเขียนโปรแกรม" required>
+          </div>
+          <div class="form-group">
+            <label>หมวดงาน</label>
+            <select id="asgn-category" class="form-control">
+              <option value="ใบงาน">ใบงาน</option>
+              <option value="แบบฝึกหัด">แบบฝึกหัด</option>
+              <option value="รายงาน">รายงาน</option>
+              <option value="โครงงาน">โครงงาน</option>
+              <option value="ใบกิจกรรม">ใบกิจกรรม</option>
+              <option value="การบ้าน">การบ้าน</option>
+              <option value="การนำเสนอ">การนำเสนอ</option>
+              <option value="ชิ้นงาน">ชิ้นงาน</option>
+              <option value="อื่น ๆ">อื่น ๆ</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>หน่วยการเรียนรู้</label>
+            <input type="text" id="asgn-unit" class="form-control" placeholder="หน่วยที่ 1">
+          </div>
+          <div class="form-group">
+            <label>คะแนนเต็ม</label>
+            <input type="number" id="asgn-max" class="form-control" value="10" min="1" required>
+          </div>
+          <div class="form-group">
+            <label>กำหนดส่ง</label>
+            <input type="date" id="asgn-due" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>แนบไฟล์ประกอบงาน (ไม่บังคับ, ไม่เกิน 10 MB)</label>
+            <input type="file" id="asgn-resource-file" class="form-control" style="height:auto;padding:10px;">
+          </div>
+          <div class="form-group">
+            <label>ลิงก์ประกอบงาน (ไม่บังคับ)</label>
+            <input type="url" id="asgn-resource-link" class="form-control" placeholder="https://...">
+          </div>
+          <button type="submit" id="btn-save-assignment" class="btn btn-primary btn-block">บันทึกงานมอบหมาย</button>
+        </form>
+      `);
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise(function (resolve, reject) {
+        const reader = new FileReader();
+        reader.onload = function () { resolve(String(reader.result || '')); };
+        reader.onerror = function () { reject(new Error('อ่านไฟล์ไม่สำเร็จ')); };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function callGas(functionName, payload) {
+      return new Promise(function (resolve, reject) {
+        if (!(typeof google !== 'undefined' && google.script && google.script.run)) {
+          reject(new Error('ต้องเปิดระบบผ่าน Google Apps Script Web App'));
+          return;
+        }
+        google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[functionName](payload);
+      });
+    }
+
+    async function handleAddAssignment(e) {
+      e.preventDefault();
+      const submitButton = document.getElementById('btn-save-assignment');
+      if (submitButton) { submitButton.disabled = true; submitButton.textContent = 'กำลังบันทึก...'; }
+      const currentClass = getCurrentClass();
+      const title = document.getElementById('asgn-title').value.trim();
+      const category = document.getElementById('asgn-category').value;
+      const unit = document.getElementById('asgn-unit').value.trim();
+      const maxScore = safeNumber(document.getElementById('asgn-max').value);
+      const dueDate = document.getElementById('asgn-due').value;
+      const resourceLink = document.getElementById('asgn-resource-link').value.trim();
+      const resourceFile = document.getElementById('asgn-resource-file').files[0];
+
+      if (!title) { if (submitButton) submitButton.disabled = false; return; }
+      if (resourceLink && !/^https:\/\//i.test(resourceLink)) {
+        alert('กรุณาใส่ลิงก์ที่ขึ้นต้นด้วย https://');
+        if (submitButton) submitButton.disabled = false;
+        return;
+      }
+
+      let resource = null;
+      if (resourceFile) {
+        if (resourceFile.size > 10 * 1024 * 1024) {
+          alert('ไฟล์ประกอบงานต้องมีขนาดไม่เกิน 10 MB');
+          if (submitButton) submitButton.disabled = false;
+          return;
+        }
+        try {
+          const dataUrl = await readFileAsDataUrl(resourceFile);
+          resource = await callGas('uploadAssignmentResource', {
+            fileName: resourceFile.name,
+            mimeType: resourceFile.type || 'application/octet-stream',
+            data: dataUrl,
+            sessionToken: currentUser ? currentUser.sessionToken : ''
+          });
+        } catch (err) {
+          alert('อัปโหลดไฟล์ประกอบงานไม่สำเร็จ: ' + (err.message || err));
+          if (submitButton) submitButton.disabled = false;
+          return;
+        }
+      }
+
+      const newAssign = {
+        id: 'asgn_' + Date.now(),
+        title: title,
+        assignedDate: new Date().toISOString().split('T')[0],
+        dueDate: dueDate,
+        maxScore: maxScore,
+        category: category,
+        unit: unit,
+        className: currentClass.name,
+        subject: currentClass.subject,
+        resourceUrl: resource && resource.url ? resource.url : '',
+        resourceFileId: resource && resource.fileId ? resource.fileId : '',
+        resourceLink: resourceLink
+      };
+
+      state.assignments.push(newAssign);
+
+      // Auto generate pending submission records for all students in class
+      const roomStudents = state.students.filter(s => s.className === currentClass.name);
+      roomStudents.forEach(s => {
+        const subId = 'sub_' + newAssign.id + '_' + s.id;
+        state.submissions[subId] = {
+          assignmentId: newAssign.id,
+          studentId: s.id,
+          status: 'pending',
+          baseScore: 0,
+          penalty: 0,
+          netScore: 0,
+          submittedDate: '',
+          note: ''
+        };
+      });
+
+      queueRemoteSave();
+      closeModal();
+      switchNav('assignments');
+    }
+
+    // Nav 4: Check / Grade Work
+    function renderGradingNav(container) {
+      const currentClass = getCurrentClass();
+      const roomAssignments = state.assignments.filter(a => a.className === currentClass.name);
+      const roomStudents = state.students.filter(s => s.className === currentClass.name);
+
+      if (roomAssignments.length === 0) {
+        container.innerHTML = '<div class="empty-state">กรุณาสร้างงานที่มอบหมายก่อนทำการตรวจงาน</div>';
+        return;
+      }
+
+      container.innerHTML = `
+        <h1 style="font-size: 24px; margin-bottom: 20px;">เช็กงาน / ให้คะแนน (${currentClass.name})</h1>
+
+        <div class="card" style="margin-bottom: 20px;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label>เลือกงานที่ต้องการตรวจ</label>
+            <select id="grade-assignment-select" class="form-control" onchange="renderGradingTable()">
+              ${roomAssignments.map(a => `<option value="${a.id}">${a.title} (คะแนนเต็ม ${a.maxScore})</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <div class="table-container" id="grading-table-wrapper">
+          <!-- Rendered dynamically -->
+        </div>
+      `;
+
+      renderGradingTable();
+    }
+
+    function renderGradingTable() {
+      const wrapper = document.getElementById('grading-table-wrapper');
+      const select = document.getElementById('grade-assignment-select');
+      if (!wrapper || !select) return;
+
+      const assignId = select.value;
+      const assign = state.assignments.find(a => a.id === assignId);
+      const currentClass = getCurrentClass();
+      const roomStudents = state.students.filter(s => s.className === currentClass.name);
+
+      if (!assign) return;
+
+      wrapper.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 60px;">เลขที่</th>
+              <th>ชื่อ - นามสกุล</th>
+              <th>สถานะการส่ง</th>
+              <th>คะแนนดิบ</th>
+              <th>หักคะแนนส่งช้า (10%)</th>
+              <th>คะแนนสุทธิ</th>
+              <th>หมายเหตุ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${roomStudents.map(s => {
+              const subId = 'sub_' + assign.id + '_' + s.id;
+              const rawSub = getStudentSubmission(assign.id, s.id);
+              const sub = Object.assign({ status: 'pending', baseScore: 0, penalty: 0, netScore: 0, note: '' }, rawSub, { baseScore: rawSub.baseScore != null ? rawSub.baseScore : rawSub.rawScore, penalty: rawSub.penalty != null ? rawSub.penalty : rawSub.deduction });
+              return `
+                <tr>
+                  <td>${s.no}</td>
+                  <td><strong>${s.name}</strong>${sub.fileUrl ? `<div><a href="${sub.fileUrl}" target="_blank" rel="noopener">📁 ${sub.fileName || 'ไฟล์ที่ส่ง'}</a></div>` : ''}${sub.linkUrl ? `<div><a href="${sub.linkUrl}" target="_blank" rel="noopener">🔗 ลิงก์ผลงาน</a></div>` : ''}</td>
+                  <td>
+                    <select class="form-control" style="height: 36px; padding: 0 8px; font-size: 13px;" onchange="updateSubmission('${subId}', '${assign.id}', '${s.id}', this.value, null, null)">
+                      <option value="pending" ${sub.status === 'pending' ? 'selected' : ''}>รอตรวจ / ยังไม่ส่ง</option>
+                      <option value="ontime" ${sub.status === 'ontime' ? 'selected' : ''}>ตรงเวลา</option>
+                      <option value="late" ${sub.status === 'late' ? 'selected' : ''}>ส่งช้า (หัก 10%)</option>
+                      <option value="missing" ${sub.status === 'missing' ? 'selected' : ''}>ไม่ส่ง (0 คะแนน)</option>
+                    </select>
+                  </td>
+                  <td>
+                    <input type="number" class="form-control" style="height: 36px; width: 90px;" value="${sub.baseScore}" min="0" max="${assign.maxScore}" onchange="updateSubmission('${subId}', '${assign.id}', '${s.id}', null, this.value, null)">
+                  </td>
+                  <td><span style="color: var(--danger); font-weight: 500;">-${sub.penalty}</span></td>
+                  <td><strong style="color: var(--primary); font-size: 16px;">${sub.netScore}</strong> / ${assign.maxScore}</td>
+                  <td>
+                    <input type="text" class="form-control" style="height: 36px;" value="${sub.note || ''}" placeholder="หมายเหตุ" onblur="updateSubmission('${subId}', '${assign.id}', '${s.id}', null, null, this.value)">
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function updateSubmission(subId, assignId, studentId, status, baseScore, note) {
+      state.submissions = state.submissions || {};
+      if (!state.submissions[assignId]) state.submissions[assignId] = {};
+      let sub = state.submissions[assignId][studentId];
+      if (!sub) {
+        sub = { id: subId, assignmentId: assignId, studentId: studentId, status: 'pending', rawScore: 0, deduction: 0, netScore: 0, note: '' };
+        state.submissions[assignId][studentId] = sub;
+      }
+      sub.baseScore = safeNumber(sub.baseScore != null ? sub.baseScore : sub.rawScore);
+      sub.penalty = safeNumber(sub.penalty != null ? sub.penalty : sub.deduction);
+
+      const assign = state.assignments.find(a => a.id === assignId);
+      const maxScore = assign ? assign.maxScore : 10;
+
+      if (status !== null && status !== undefined) sub.status = status;
+      if (baseScore !== null && baseScore !== undefined) sub.baseScore = clamp(safeNumber(baseScore), 0, maxScore);
+      if (note !== null && note !== undefined) sub.note = note;
+
+      // Apply rules
+      if (sub.status === 'late') {
+        sub.penalty = Number((sub.baseScore * 0.1).toFixed(1));
+      } else {
+        sub.penalty = 0;
+      }
+
+      if (sub.status === 'missing') {
+        sub.baseScore = 0;
+        sub.penalty = 0;
+        sub.netScore = 0;
+      } else {
+        sub.netScore = Math.max(0, Number((sub.baseScore - sub.penalty).toFixed(1)));
+      }
+      sub.rawScore = sub.baseScore;
+      sub.deduction = sub.penalty;
+
+      sub.submittedDate = new Date().toISOString().split('T')[0];
+      queueRemoteSave();
+      renderGradingTable();
+    }
+
+    // Nav 5: Submissions Overview Matrix
+    function renderSubmissionsOverviewNav(container) {
+      const currentClass = getCurrentClass();
+      const roomAssignments = state.assignments.filter(a => a.className === currentClass.name);
+      const roomStudents = state.students.filter(s => s.className === currentClass.name);
+
+      container.innerHTML = `
+        <h1 style="font-size: 24px; margin-bottom: 20px;">ภาพรวมการส่งงาน (${currentClass.name})</h1>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>เลขที่</th>
+                <th>ชื่อ - นามสกุล</th>
+                ${roomAssignments.map(a => `<th>${a.title}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              ${roomStudents.map(s => `
+                <tr>
+                  <td>${s.no}</td>
+                  <td><strong>${s.name}</strong></td>
+                  ${roomAssignments.map(a => {
+                    const sub = state.submissions['sub_' + a.id + '_' + s.id] || { status: 'pending', netScore: 0 };
+                    let badge = '<span class="badge badge-gray">รอ</span>';
+                    if (sub.status === 'ontime') badge = `<span class="badge badge-success">${sub.netScore}/${a.maxScore}</span>`;
+                    if (sub.status === 'late') badge = `<span class="badge badge-warning">ส่งช้า ${sub.netScore}/${a.maxScore}</span>`;
+                    if (sub.status === 'missing') badge = '<span class="badge badge-danger">ไม่ส่ง</span>';
+                    return `<td>${badge}</td>`;
+                  }).join('')}
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // Nav 6: Activity Points
+    function renderActivitiesNav(container) {
+      const currentClass = getCurrentClass();
+      const roomStudents = state.students.filter(s => s.className === currentClass.name);
+
+      container.innerHTML = `
+        <h1 style="font-size: 24px; margin-bottom: 20px;">บันทึกคะแนนกิจกรรม (${currentClass.name})</h1>
+        <div class="card" style="margin-bottom: 25px;">
+          <form id="form-add-activity" onsubmit="handleAddActivity(event)">
+            <div class="form-group">
+              <label>เลือกนักเรียน (เลือกได้หลายคน)</label>
+              <select id="act-students" class="form-control" multiple style="height: 120px;" required>
+                ${roomStudents.map(s => `<option value="${s.id}">เลขที่ ${s.no} ${s.name}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label>เพิ่มคะแนนกิจกรรม</label>
+              <div style="display: flex; gap: 10px;">
+                <button type="button" class="btn btn-secondary" onclick="setActScore(1)">+1</button>
+                <button type="button" class="btn btn-secondary" onclick="setActScore(2)">+2</button>
+                <button type="button" class="btn btn-secondary" onclick="setActScore(3)">+3</button>
+                <button type="button" class="btn btn-secondary" onclick="setActScore(5)">+5</button>
+                <button type="button" class="btn btn-secondary" onclick="setActScore(10)">+10</button>
+                <input type="number" id="act-score" class="form-control" style="width: 100px;" value="1" min="1" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>รายละเอียดกิจกรรม</label>
+              <input type="text" id="act-desc" class="form-control" placeholder="เช่น ตอบคำถามในชั้นเรียน / จิตอาสา" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">บันทึกคะแนนกิจกรรม</button>
+          </form>
+        </div>
+      `;
+    }
+
+    function setActScore(val) {
+      document.getElementById('act-score').value = val;
+    }
+
+    function handleAddActivity(e) {
+      e.preventDefault();
+      const currentClass = getCurrentClass();
+      const select = document.getElementById('act-students');
+      const selectedIds = Array.from(select.selectedOptions).map(opt => opt.value);
+      const score = safeNumber(document.getElementById('act-score').value);
+      const desc = document.getElementById('act-desc').value.trim();
+
+      if (selectedIds.length === 0 || !desc) return;
+
+      const teacherName = state.settings.teacherName || 'ครูผู้สอน';
+
+      selectedIds.forEach(stId => {
+        const student = state.students.find(s => s.id === stId);
+        if (student) {
+          student.activity = safeNumber(student.activity) + score;
+          state.activities.push({
+            id: 'act_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+            studentId: stId,
+            score: score,
+            description: desc,
+            date: new Date().toISOString().split('T')[0],
+            note: '',
+            recordedBy: teacherName,
+            className: currentClass.name,
+            subject: currentClass.subject
+          });
+        }
+      });
+
+      queueRemoteSave();
+      alert('บันทึกคะแนนกิจกรรมเรียบร้อยแล้ว');
+      switchNav('activities');
+    }
+
+    // Nav 7: Tests
+    function renderTestsNav(container) {
+      const currentClass = getCurrentClass();
+      const roomTests = state.tests.filter(t => t.className === currentClass.name);
+
+      container.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <h1 style="font-size: 24px;">แบบทดสอบ (${currentClass.name})</h1>
+          <button class="btn btn-primary" onclick="openAddTestModal()">＋ เพิ่มแบบทดสอบ</button>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px;">
+          ${roomTests.length === 0 ? `
+            <div class="empty-state" style="grid-column: 1 / -1;">ยังไม่มีแบบทดสอบในห้องนี้</div>
+          ` : roomTests.map(t => `
+            <div class="card">
+              <span class="badge badge-purple" style="margin-bottom: 10px;">${t.type}</span>
+              <h3 style="font-size: 18px; margin-bottom: 8px;">${t.title}</h3>
+              <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">หน่วย: ${t.unit} | เต็ม: ${t.maxScore}</p>
+              <button class="btn btn-primary btn-block" onclick="openInputTestScoresModal('${t.id}')">กรอกคะแนนสอบ</button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function openAddTestModal() {
+      const currentClass = getCurrentClass();
+      openModal('เพิ่มแบบทดสอบใหม่', `
+        <form id="form-add-test" onsubmit="handleAddTest(event)">
+          <div class="form-group">
+            <label>ชื่อแบบทดสอบ</label>
+            <input type="text" id="test-title" class="form-control" placeholder="เช่น แบบทดสอบกลางภาค" required>
+          </div>
+          <div class="form-group">
+            <label>ประเภท</label>
+            <select id="test-type" class="form-control">
+              <option value="ก่อนเรียน">ก่อนเรียน</option>
+              <option value="หลังเรียน">หลังเรียน</option>
+              <option value="แบบฝึก">แบบฝึก</option>
+              <option value="แบบทดสอบย่อย">แบบทดสอบย่อย</option>
+              <option value="กลางภาค">กลางภาค</option>
+              <option value="ปลายภาค">ปลายภาค</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>หน่วยการเรียนรู้</label>
+            <input type="text" id="test-unit" class="form-control" placeholder="หน่วยที่ 1">
+          </div>
+          <div class="form-group">
+            <label>คะแนนเต็ม</label>
+            <input type="number" id="test-max" class="form-control" value="20" min="1" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">บันทึกแบบทดสอบ</button>
+        </form>
+      `);
+    }
+
+    function handleAddTest(e) {
+      e.preventDefault();
+      const currentClass = getCurrentClass();
+      const title = document.getElementById('test-title').value.trim();
+      const type = document.getElementById('test-type').value;
+      const unit = document.getElementById('test-unit').value.trim();
+      const maxScore = safeNumber(document.getElementById('test-max').value);
+
+      if (!title) return;
+
+      state.tests.push({
+        id: 'test_' + Date.now(),
+        title: title,
+        unit: unit,
+        type: type,
+        maxScore: maxScore,
+        scores: {},
+        className: currentClass.name,
+        subject: currentClass.subject
+      });
+
+      queueRemoteSave();
+      closeModal();
+      switchNav('tests');
+    }
+
+    function openInputTestScoresModal(testId) {
+      const test = state.tests.find(t => t.id === testId);
+      const currentClass = getCurrentClass();
+      const roomStudents = state.students.filter(s => s.className === currentClass.name);
+
+      openModal(`กรอกคะแนน: ${test.title}`, `
+        <div style="max-height: 400px; overflow-y: auto;">
+          ${roomStudents.map(s => {
+            const currentScore = test.scores ? test.scores[s.id] || 0 : 0;
+            return `
+              <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border-color);">
+                <div>${s.no}. ${s.name}</div>
+                <input type="number" id="tscore_${s.id}" class="form-control" style="width: 90px;" value="${currentScore}" min="0" max="${test.maxScore}">
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <button class="btn btn-primary btn-block" style="margin-top: 15px;" onclick="saveTestScores('${test.id}')">บันทึกคะแนนสอบ</button>
+      `);
+    }
+
+    function saveTestScores(testId) {
+      const test = state.tests.find(t => t.id === testId);
+      if (!test) return;
+      test.scores = test.scores || {};
+
+      const currentClass = getCurrentClass();
+      const roomStudents = state.students.filter(s => s.className === currentClass.name);
+
+      roomStudents.forEach(s => {
+        const input = document.getElementById(`tscore_${s.id}`);
+        if (input) {
+          const val = clamp(safeNumber(input.value), 0, test.maxScore);
+          test.scores[s.id] = val;
+        }
+      });
+
+      // Recalculate student test average %
+      roomStudents.forEach(s => {
+        const studentTests = state.tests.filter(t => t.className === currentClass.name && t.scores && t.scores[s.id] !== undefined);
+        if (studentTests.length > 0) {
+          let earned = 0, max = 0;
+          studentTests.forEach(t => {
+            earned += safeNumber(t.scores[s.id]);
+            max += safeNumber(t.maxScore);
+          });
+          s.test = max > 0 ? (earned / max) * 100 : 0;
+        }
+      });
+
+      queueRemoteSave();
+      closeModal();
+      alert('บันทึกคะแนนสอบเรียบร้อยแล้ว');
+      switchNav('tests');
+    }
+
+    // Nav 8: Reports
+    function renderReportsNav(container) {
+      const currentClass = getCurrentClass();
+      const roomStudents = state.students.filter(s => s.className === currentClass.name);
+
+      container.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <h1 style="font-size: 24px;">สถิติและรายงาน (${currentClass.name})</h1>
+          <button class="btn btn-primary" onclick="window.print()">🖨️ พิมพ์รายงาน (PDF)</button>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>อันดับ</th>
+                <th>เลขที่</th>
+                <th>ชื่อ - นามสกุล</th>
+                <th>งาน (60%)</th>
+                <th>กิจกรรม (30%)</th>
+                <th>แบบทดสอบ (10%)</th>
+                <th>คะแนนรวม</th>
+                <th>เกรด</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${roomStudents.sort((a, b) => totalScore(b) - totalScore(a)).map((s, idx) => {
+                const scorePct = totalScore(s);
+                return `
+                  <tr>
+                    <td><strong>${idx + 1}</strong></td>
+                    <td>${s.no}</td>
+                    <td>${s.name}</td>
+                    <td>${formatScore(s.activity)}</td>
+                    <td>${formatScore(s.test)}</td>
+                    <td>${formatScore(s.penalty)}</td>
+                    <td><strong style="color: var(--primary);">${formatPercent(scorePct)}</strong></td>
+                    <td><span class="badge badge-purple">${gradeOf(scorePct)}</span></td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // Nav 9: Settings
+    function renderSettingsNav(container) {
+      const s = state.settings;
+      container.innerHTML = `
+        <h1 style="font-size: 24px; margin-bottom: 20px;">การตั้งค่าระบบ</h1>
+
+        <div class="card" style="max-width: 600px;">
+          <form id="form-settings" onsubmit="handleSaveSettings(event)">
+            <div class="form-group">
+              <label>ชื่อระบบ</label>
+              <input type="text" id="set-system" class="form-control" value="${s.systemTitle || 'Smart Classroom'}" required>
+            </div>
+            <div class="form-group">
+              <label>ชื่อครูผู้สอน (แสดงในระบบ)</label>
+              <input type="text" id="set-teacher" class="form-control" value="${s.teacherName || 'ครูผู้สอน'}" required>
+            </div>
+            <div class="form-group">
+              <label>ชื่อโรงเรียน</label>
+              <input type="text" id="set-school" class="form-control" value="${s.schoolName || ''}">
+            </div>
+            <hr style="margin: 20px 0; border: none; border-top: 1px solid var(--border-color);">
+            <h4 style="margin-bottom: 15px;">สัดส่วนคะแนน (%)</h4>
+            <div class="form-group">
+              <label>น้ำหนักงานที่มอบหมาย (%)</label>
+              <input type="number" id="set-w-assign" class="form-control" value="${s.weightAssignment || 60}" required>
+            </div>
+            <div class="form-group">
+              <label>น้ำหนักคะแนนกิจกรรม (%)</label>
+              <input type="number" id="set-w-act" class="form-control" value="${s.weightActivity || 30}" required>
+            </div>
+            <div class="form-group">
+              <label>น้ำหนักแบบทดสอบ (%)</label>
+              <input type="number" id="set-w-test" class="form-control" value="${s.weightTest || 10}" required>
+            </div>
+            <div class="form-group">
+              <label>เกณฑ์ผ่าน (%)</label>
+              <input type="number" id="set-pass" class="form-control" value="${s.passThreshold || 60}" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">บันทึกการตั้งค่า</button>
+          </form>
+        </div>
+      `;
+    }
+
+    function handleSaveSettings(e) {
+      e.preventDefault();
+      state.settings.systemTitle = document.getElementById('set-system').value.trim();
+      state.settings.teacherName = document.getElementById('set-teacher').value.trim();
+      state.settings.schoolName = document.getElementById('set-school').value.trim();
+      state.settings.weightAssignment = safeNumber(document.getElementById('set-w-assign').value);
+      state.settings.weightActivity = safeNumber(document.getElementById('set-w-act').value);
+      state.settings.weightTest = safeNumber(document.getElementById('set-w-test').value);
+      state.settings.passThreshold = safeNumber(document.getElementById('set-pass').value);
+
+      queueRemoteSave();
+      alert('บันทึกการตั้งค่าเรียบร้อยแล้ว');
+    }
+
+    // ----------------------------------------------------
+    // Student Portal View
+    // ----------------------------------------------------
+
+    function getStudentSubmission(assignmentId, studentId) {
+      const nested = state.submissions && state.submissions[assignmentId] && state.submissions[assignmentId][studentId];
+      const legacy = state.submissions && state.submissions['sub_' + assignmentId + '_' + studentId];
+      return nested || legacy || { assignmentId: assignmentId, studentId: studentId, status: 'pending', netScore: 0, note: '' };
+    }
+
+    function openStudentSubmitModal(assignmentId) {
+      const assignment = state.assignments.find(a => a.id === assignmentId);
+      if (!assignment || !currentUser || currentUser.role !== 'student') return;
+      const sub = getStudentSubmission(assignmentId, currentUser.studentId);
+      openModal('ส่งงาน: ' + assignment.title, `
+        <form id="student-submit-form" onsubmit="handleStudentSubmit(event, '${assignmentId}')">
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">กำหนดส่ง ${assignment.dueDate || '-'} · แนบไฟล์ได้ไม่เกิน 10 MB</p>
+          <div class="form-group"><label>เลือกไฟล์งาน</label><input type="file" id="student-submit-file" class="form-control" style="height:auto;padding:10px;"></div>
+          <div class="form-group"><label>ลิงก์ผลงาน (Google Drive / เว็บไซต์)</label><input type="url" id="student-submit-link" class="form-control" placeholder="https://..." value="${sub.linkUrl || ''}"></div>
+          <div class="form-group"><label>หมายเหตุถึงครู</label><textarea id="student-submit-note" class="form-control" style="height:90px;padding:10px;">${sub.note || ''}</textarea></div>
+          <button type="submit" id="btn-student-submit" class="btn btn-primary btn-block">ยืนยันส่งงาน</button>
+        </form>
+      `);
+    }
+
+    async function handleStudentSubmit(e, assignmentId) {
+      e.preventDefault();
+      const student = state.students.find(s => s.id === currentUser.studentId);
+      const assignment = state.assignments.find(a => a.id === assignmentId);
+      const file = document.getElementById('student-submit-file').files[0];
+      const linkUrl = document.getElementById('student-submit-link').value.trim();
+      const note = document.getElementById('student-submit-note').value.trim();
+      const button = document.getElementById('btn-student-submit');
+      if (!student || !assignment) return;
+      if (!file && !linkUrl) { alert('กรุณาแนบไฟล์หรือใส่ลิงก์ผลงานอย่างน้อย 1 อย่าง'); return; }
+      if (linkUrl && !/^https:\/\//i.test(linkUrl)) { alert('ลิงก์ต้องขึ้นต้นด้วย https://'); return; }
+      if (file && file.size > 10 * 1024 * 1024) { alert('ไฟล์ต้องมีขนาดไม่เกิน 10 MB'); return; }
+      button.disabled = true; button.textContent = 'กำลังส่งงาน...';
+      try {
+        const dataUrl = file ? await readFileAsDataUrl(file) : '';
+        const result = await callGas('submitStudentAssignment', {
+          assignmentId: assignmentId,
+          studentId: student.id,
+          className: student.className,
+          studentName: student.name,
+          fileName: file ? file.name : '',
+          mimeType: file ? (file.type || 'application/octet-stream') : '',
+          data: dataUrl,
+          linkUrl: linkUrl,
+          note: note
+        });
+        if (!result || !result.success) throw new Error((result && result.message) || 'ส่งงานไม่สำเร็จ');
+        state.submissions = state.submissions || {};
+        state.submissions[assignmentId] = state.submissions[assignmentId] || {};
+        state.submissions[assignmentId][student.id] = result.submission;
+        saveLocal();
+        closeModal();
+        renderStudentPortal();
+        alert('ส่งงานเรียบร้อยแล้ว');
+      } catch (err) {
+        alert('ส่งงานไม่สำเร็จ: ' + (err.message || err));
+        button.disabled = false; button.textContent = 'ยืนยันส่งงาน';
+      }
+    }
+
+    function renderStudentPortal() {
+      const container = document.getElementById('student-portal-container');
+      const student = state.students.find(s => s.id === currentUser.studentId);
+      if (!student || !container) return;
+
+      const cls = state.classes.find(c => c.name === student.className) || { subject: state.settings.subjectName, term: '1/2569' };
+      const scorePct = totalScore(student);
+      const grade = gradeOf(scorePct);
+      const job = getAvatarJob(student.avatarIndex);
+
+      const roomStudents = state.students.filter(s => s.className === student.className);
+      roomStudents.sort((a, b) => totalScore(b) - totalScore(a));
+      const rank = roomStudents.findIndex(s => s.id === student.id) + 1;
+
+      const studentSubs = state.assignments.filter(a => a.className === student.className).map(a => getStudentSubmission(a.id, student.id)).filter(sub => !!sub.submittedDate);
+      const studentActs = state.activities.filter(act => act.studentId === student.id);
+
+      container.innerHTML = `
+        <!-- Banner Header -->
+        <div class="student-header-banner">
+          <div>
+            <span class="badge badge-purple" style="background: rgba(255,255,255,0.2); color: white; margin-bottom: 10px;">นักเรียน</span>
+            <h1 style="font-size: 26px;">สวัสดี, ${student.name}</h1>
+            <p style="opacity: 0.9; font-size: 14px;">ห้องเรียน: ${student.className} | วิชา: ${cls.subject}</p>
+          </div>
+          <div class="student-avatar-box">
+            <div class="student-avatar-lg">
+              ${renderStudentAvatar(student.avatarIndex, { size: 120 })}
+            </div>
+            <div style="font-weight: 600; font-size: 16px; margin-top: 5px;">${job.title}</div>
+            <div style="font-size: 12px; opacity: 0.8;">ตัวละครประจำตัว</div>
+          </div>
+          <div class="circle-progress">
+            <div style="font-size: 24px; font-weight: 700;">${formatPercent(scorePct)}</div>
+            <div style="font-size: 12px; opacity: 0.9;">เกรด ${grade}</div>
+          </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="dash-stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #EDE9FE; color: var(--primary);">🏆</div>
+            <div>
+              <div style="font-size: 13px; color: var(--text-muted);">อันดับในห้อง</div>
+              <div style="font-size: 22px; font-weight: 700;">อันดับ ${rank} / ${roomStudents.length}</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #DBEAFE; color: var(--secondary);">📝</div>
+            <div>
+              <div style="font-size: 13px; color: var(--text-muted);">งานที่ส่งแล้ว</div>
+              <div style="font-size: 22px; font-weight: 700;">${studentSubs.length} ชิ้น</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #FEF3C7; color: var(--warning);">⭐</div>
+            <div>
+              <div style="font-size: 13px; color: var(--text-muted);">คะแนนกิจกรรม</div>
+              <div style="font-size: 22px; font-weight: 700;">${formatScore(student.activity)} คะแนน</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Assignments Section -->
+        <div class="card" style="margin-bottom: 25px;">
+          <h3 style="font-size: 18px; margin-bottom: 15px;">📝 งานที่ได้รับมอบหมาย</h3>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>ชื่องาน</th>
+                  <th>หมวด</th>
+                  <th>กำหนดส่ง</th>
+                  <th>สถานะ</th>
+                  <th>คะแนนสุทธิ</th>
+                  <th>หมายเหตุ</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${state.assignments.filter(a => a.className === student.className).length === 0 ? `
+                  <tr><td colspan="6" class="empty-state">ไม่มีงานที่มอบหมาย</td></tr>
+                ` : state.assignments.filter(a => a.className === student.className).map(a => {
+                  const sub = getStudentSubmission(a.id, student.id);
+                  let badge = sub.submittedDate ? '<span class="badge badge-success">ส่งแล้ว · รอตรวจ</span>' : '<span class="badge badge-gray">รอส่ง</span>';
+                  if (sub.status === 'ontime') badge = '<span class="badge badge-success">ส่งตรงเวลา</span>';
+                  if (sub.status === 'late') badge = '<span class="badge badge-warning">ส่งช้า</span>';
+                  if (sub.status === 'missing') badge = '<span class="badge badge-danger">ไม่ส่ง</span>';
+                  return `
+                    <tr>
+                      <td><strong>${a.title}</strong>${a.resourceUrl ? `<div><a href="${a.resourceUrl}" target="_blank" rel="noopener">📎 ไฟล์ครู</a></div>` : ''}${a.resourceLink ? `<div><a href="${a.resourceLink}" target="_blank" rel="noopener">🔗 ลิงก์ครู</a></div>` : ''}</td>
+                      <td>${a.category}</td>
+                      <td>${a.dueDate}</td>
+                      <td>${badge}</td>
+                      <td><strong>${formatScore(sub.netScore || 0)}</strong> / ${a.maxScore}</td>
+                      <td>${sub.note || '-'}<div style="margin-top:6px;">${sub.fileUrl ? `<a href="${sub.fileUrl}" target="_blank" rel="noopener">📁 ไฟล์ที่ส่ง</a>` : ''} ${sub.linkUrl ? `<a href="${sub.linkUrl}" target="_blank" rel="noopener">🔗 ลิงก์ที่ส่ง</a>` : ''}</div><button class="btn btn-primary" style="height:34px;min-height:34px;padding:0 10px;margin-top:8px;font-size:12px;" onclick="openStudentSubmitModal('${a.id}')">${sub.submittedDate ? 'แก้ไข/ส่งใหม่' : 'ส่งงาน'}</button></td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Activities History Section -->
+        <div class="card">
+          <h3 style="font-size: 18px; margin-bottom: 15px;">⭐ ประวัติคะแนนกิจกรรม</h3>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>วันที่</th>
+                  <th>รายละเอียด</th>
+                  <th>คะแนน</th>
+                  <th>ผู้บันทึก</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${studentActs.length === 0 ? `
+                  <tr><td colspan="4" class="empty-state">ยังไม่มีประวัติกิจกรรม</td></tr>
+                ` : studentActs.map(act => `
+                  <tr>
+                    <td>${act.date}</td>
+                    <td>${act.description}</td>
+                    <td><strong style="color: var(--success);">+${act.score}</strong></td>
+                    <td>${act.recordedBy}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // Modal Helpers
+    function openModal(title, contentHtml) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = contentHtml;
+      document.getElementById('app-modal').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('app-modal').classList.remove('active');
+    }
+  </script>
+</body>
+</html>
+กำลังแสดง Index.html
