@@ -1,6 +1,3 @@
-
-Index.html
-100%
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -694,6 +691,7 @@ Index.html
       }
     }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
 
@@ -972,6 +970,53 @@ Index.html
       return s;
     }
 
+    // GitHub Pages -> Google Apps Script API configuration.
+    // Replace only if the Apps Script deployment URL changes.
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxtKo0m8_dmtQ1dQbH0XN8A3SOQ414jyjUxQNUpb5hbHiwERuxpmw47hyp9zy1S8tWS/exec';
+    let apiRequestCounter = 0;
+
+    function gasGet(action, payload) {
+      return new Promise(function(resolve, reject) {
+        const callbackName = '__scJsonp' + Date.now() + '_' + (++apiRequestCounter);
+        const script = document.createElement('script');
+        const timer = setTimeout(function() { cleanup(); reject(new Error('หมดเวลารอการตอบกลับจาก Apps Script')); }, 30000);
+        function cleanup() { clearTimeout(timer); try { delete window[callbackName]; } catch(e) { window[callbackName] = undefined; } if (script.parentNode) script.parentNode.removeChild(script); }
+        window[callbackName] = function(data) { cleanup(); resolve(data); };
+        const params = new URLSearchParams({ action: action, payload: JSON.stringify(payload || {}), callback: callbackName });
+        script.onerror = function() { cleanup(); reject(new Error('เชื่อมต่อ Apps Script ไม่สำเร็จ')); };
+        script.src = GAS_WEB_APP_URL + '?' + params.toString();
+        document.head.appendChild(script);
+      });
+    }
+
+    function gasPost(action, payload) {
+      return new Promise(function(resolve, reject) {
+        const requestId = 'sc_' + Date.now() + '_' + (++apiRequestCounter);
+        const frameName = 'sc_api_frame_' + requestId;
+        const iframe = document.createElement('iframe');
+        iframe.name = frameName;
+        iframe.style.display = 'none';
+        const form = document.createElement('form');
+        form.method = 'POST'; form.action = GAS_WEB_APP_URL; form.target = frameName; form.style.display = 'none';
+        const fields = { action: action, payload: JSON.stringify(payload || {}), requestId: requestId };
+        Object.keys(fields).forEach(function(key) {
+          const input = document.createElement('input'); input.type = 'hidden'; input.name = key; input.value = fields[key]; form.appendChild(input);
+        });
+        const timer = setTimeout(function() { cleanup(); reject(new Error('หมดเวลารอการตอบกลับจาก Apps Script')); }, 60000);
+        function cleanup() { clearTimeout(timer); window.removeEventListener('message', onMessage); if (form.parentNode) form.parentNode.removeChild(form); if (iframe.parentNode) iframe.parentNode.removeChild(iframe); }
+        function onMessage(event) {
+          if (event.source !== iframe.contentWindow || !event.data || event.data.requestId !== requestId) return;
+          cleanup(); resolve(event.data.result);
+        }
+        window.addEventListener('message', onMessage);
+        document.body.appendChild(iframe); document.body.appendChild(form); form.submit();
+      });
+    }
+
+    function apiCall(action, payload, method) {
+      return method === 'GET' ? gasGet(action, payload) : gasPost(action, payload);
+    }
+
     // Initialize App
     window.addEventListener('DOMContentLoaded', () => {
       loadLocalState();
@@ -989,18 +1034,15 @@ Index.html
       });
     });
 
-    // Backend connection health check
-    function loadPublicBootstrap() {
-      if (!(typeof google !== 'undefined' && google.script && google.script.run)) return;
-      google.script.run.withSuccessHandler(function (res) {
-        if (!res || !res.success) return;
+    // Load class/student dropdowns from the existing Google Sheets database.
+    async function loadPublicBootstrap() {
+      try {
+        const res = await apiCall('publicBootstrap', {}, 'GET');
+        if (!res || !res.success) throw new Error((res && res.message) || 'โหลดข้อมูลไม่สำเร็จ');
         state.classes = (res.classes || []).map(c => ({ id: c.id, name: c.name, level: c.level, subject: c.subject, term: c.semester, color: c.color }));
         state.students = (res.students || []).map(s => ({ id: s.id, name: s.name, className: s.className, room: s.room, no: s.no, avatarIndex: s.avatarIndex, activity: 0, test: 0, penalty: 0 }));
-        setupLoginDropdowns();
-        renderLoginLeaderboard();
-      }).withFailureHandler(function (err) {
-        console.warn('Public bootstrap failed', err);
-      }).getPublicBootstrap();
+        setupLoginDropdowns(); renderLoginLeaderboard();
+      } catch (err) { console.warn('Public bootstrap failed', err); setBackendStatus('โหลดรายชื่อนักเรียนไม่สำเร็จ', 'bad'); }
     }
 
     function setBackendStatus(message, type) {
@@ -1010,60 +1052,17 @@ Index.html
       el.className = 'badge ' + (type === 'ok' ? 'badge-success' : type === 'bad' ? 'badge-danger' : 'badge-warning');
     }
 
-    function checkBackendConnection(showAlert) {
+    async function checkBackendConnection(showAlert) {
       setBackendStatus('กำลังตรวจสอบการเชื่อมต่อ Apps Script...', 'wait');
-      if (!(typeof google !== 'undefined' && google.script && google.script.run)) {
-        setBackendStatus('ไม่พบ Google Apps Script Runtime — กรุณาเปิดผ่าน URL ของ Web App', 'bad');
-        if (showAlert) alert('ไม่พบการเชื่อมต่อ Google Apps Script กรุณาเปิด URL ของ Web App ที่ Deploy แล้ว');
-        return;
+      try {
+        const res = await apiCall('pingBackend', {}, 'GET');
+        if (!res || !res.success) throw new Error((res && res.message) || 'ตรวจสอบชีตไม่สำเร็จ');
+        setBackendStatus('เชื่อมต่อ GitHub → Apps Script → Google Sheets สำเร็จ · ' + new Date().toLocaleTimeString('th-TH'), 'ok');
+        if (showAlert) alert('เชื่อมต่อ Apps Script และ Google Sheets สำเร็จ: ' + (res.spreadsheetName || ''));
+      } catch (err) {
+        setBackendStatus('เชื่อมต่อล้มเหลว: ' + (err.message || err), 'bad');
+        if (showAlert) alert('เชื่อมต่อล้มเหลว: ' + (err.message || err));
       }
-      google.script.run
-        .withSuccessHandler(function (res) {
-          if (res && res.success) {
-            setBackendStatus('เชื่อมต่อ Apps Script และ Google Sheets สำเร็จ · ' + new Date().toLocaleTimeString('th-TH'), 'ok');
-            if (showAlert) alert('เชื่อมต่อ Apps Script และ Google Sheets สำเร็จ');
-          } else {
-            setBackendStatus('Apps Script ตอบกลับ แต่ตรวจสอบชีตไม่สำเร็จ', 'bad');
-            if (showAlert) alert((res && res.message) || 'ตรวจสอบการเชื่อมต่อไม่สำเร็จ');
-          }
-        })
-        .withFailureHandler(function (err) {
-          setBackendStatus('เชื่อมต่อล้มเหลว: ' + (err && err.message ? err.message : 'ไม่ทราบสาเหตุ'), 'bad');
-          if (showAlert) alert('เชื่อมต่อล้มเหลว กรุณาตรวจสอบสิทธิ์และการ Deploy Apps Script');
-        })
-        .pingBackend();
-    }
-
-    // Backend connection health check
-    function setBackendStatus(message, type) {
-      const el = document.getElementById('backend-connection');
-      if (!el) return;
-      el.textContent = message;
-      el.className = 'badge ' + (type === 'ok' ? 'badge-success' : type === 'bad' ? 'badge-danger' : 'badge-warning');
-    }
-
-    function checkBackendConnection(showAlert) {
-      setBackendStatus('กำลังตรวจสอบการเชื่อมต่อ Apps Script...', 'wait');
-      if (!(typeof google !== 'undefined' && google.script && google.script.run)) {
-        setBackendStatus('ไม่พบ Google Apps Script Runtime — กรุณาเปิดผ่าน URL ของ Web App', 'bad');
-        if (showAlert) alert('ไม่พบการเชื่อมต่อ Google Apps Script กรุณาเปิด URL ของ Web App ที่ Deploy แล้ว');
-        return;
-      }
-      google.script.run
-        .withSuccessHandler(function (res) {
-          if (res && res.success) {
-            setBackendStatus('เชื่อมต่อ Apps Script และ Google Sheets สำเร็จ · ' + new Date().toLocaleTimeString('th-TH'), 'ok');
-            if (showAlert) alert('เชื่อมต่อ Apps Script และ Google Sheets สำเร็จ');
-          } else {
-            setBackendStatus('Apps Script ตอบกลับ แต่ตรวจสอบชีตไม่สำเร็จ', 'bad');
-            if (showAlert) alert((res && res.message) || 'ตรวจสอบการเชื่อมต่อไม่สำเร็จ');
-          }
-        })
-        .withFailureHandler(function (err) {
-          setBackendStatus('เชื่อมต่อล้มเหลว: ' + (err && err.message ? err.message : 'ไม่ทราบสาเหตุ'), 'bad');
-          if (showAlert) alert('เชื่อมต่อล้มเหลว กรุณาตรวจสอบสิทธิ์และการ Deploy Apps Script');
-        })
-        .pingBackend();
     }
 
     // Local Storage & Backend Persistence
@@ -1090,27 +1089,16 @@ Index.html
     }
 
     function queueRemoteSave() {
-      saveLocal();
-      updateSyncStatus('กำลังบันทึก...', 'badge-warning');
+      saveLocal(); updateSyncStatus('กำลังบันทึก...', 'badge-warning');
       if (saveTimeout) clearTimeout(saveTimeout);
-      saveTimeout = setTimeout(() => {
-        if (typeof google !== 'undefined' && google.script && google.script.run) {
-          google.script.run
-            .withSuccessHandler((res) => {
-              if (res && res.success) {
-                updateSyncStatus('บันทึกแล้ว', 'badge-success');
-              } else {
-                updateSyncStatus('ออฟไลน์ — เก็บข้อมูลในเครื่อง', 'badge-gray');
-              }
-            })
-            .withFailureHandler(() => {
-              updateSyncStatus('ออฟไลน์ — เก็บข้อมูลในเครื่อง', 'badge-gray');
-            })
-            .saveState(state, currentUser ? currentUser.sessionToken : '');
-        } else {
-          updateSyncStatus('บันทึกแล้ว (Local)', 'badge-success');
-        }
-      }, 1200);
+      saveTimeout = setTimeout(async () => {
+        try {
+          if (!currentUser || !currentUser.sessionToken) throw new Error('กรุณาเข้าสู่ระบบครูก่อนบันทึกข้อมูล');
+          const res = await apiCall('saveState', { state: state, sessionToken: currentUser.sessionToken }, 'POST');
+          if (!res || !res.success) throw new Error((res && res.message) || 'บันทึกไม่สำเร็จ');
+          updateSyncStatus('บันทึกลง Google Sheets แล้ว', 'badge-success');
+        } catch (err) { updateSyncStatus('บันทึกไม่สำเร็จ — ' + (err.message || ''), 'badge-gray'); console.error(err); }
+      }, 900);
     }
 
     function syncNow() {
@@ -1391,126 +1379,53 @@ Index.html
       }
     }
 
-    function handleTeacherLogin(e) {
+    async function handleTeacherLogin(e) {
       e.preventDefault();
       const u = document.getElementById('teacher-username').value.trim();
       const p = document.getElementById('teacher-password').value.trim();
       const errEl = document.getElementById('teacher-login-error');
       const btn = document.getElementById('btn-teacher-login');
-
-      errEl.style.display = 'none';
-      btn.disabled = true;
-      btn.textContent = 'กำลังตรวจสอบ...';
-
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler((res) => {
-            btn.disabled = false;
-            btn.textContent = 'เข้าสู่ระบบครูผู้สอน';
-            if (res && res.authenticated) {
-              currentUser = { role: 'teacher', username: res.username, sessionToken: res.sessionToken };
-              btn.disabled = true; btn.textContent = 'กำลังโหลดข้อมูลจาก Google Sheets...';
-              google.script.run
-                .withSuccessHandler((stateRes) => {
-                  btn.disabled = false; btn.textContent = 'เข้าสู่ระบบครูผู้สอน';
-                  if (!stateRes || !stateRes.success || !stateRes.state) {
-                    currentUser = null;
-                    errEl.textContent = 'เข้าสู่ระบบได้ แต่โหลดข้อมูลจาก Google Sheets ไม่สำเร็จ';
-                    errEl.style.display = 'block';
-                    return;
-                  }
-                  state = normalizeState(stateRes.state);
-                  saveLocal();
-                  ensureAllStudentsHaveAvatars();
-                  setupLoginDropdowns();
-                  renderLoginLeaderboard();
-                  showScreen('screen-classes');
-                  renderClassSelectionScreen();
-                })
-                .withFailureHandler((loadErr) => {
-                  btn.disabled = false; btn.textContent = 'เข้าสู่ระบบครูผู้สอน';
-                  currentUser = null;
-                  errEl.textContent = 'โหลดข้อมูลจาก Google Sheets ไม่สำเร็จ: ' + (loadErr && loadErr.message ? loadErr.message : '');
-                  errEl.style.display = 'block';
-                })
-                .getState(res.sessionToken);
-            } else {
-              errEl.textContent = (res && res.message) ? res.message : 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง';
-              errEl.style.display = 'block';
-            }
-          })
-          .withFailureHandler((err) => {
-            btn.disabled = false;
-            btn.textContent = 'เข้าสู่ระบบครูผู้สอน';
-            errEl.textContent = 'เกิดข้อผิดพลาดในการเชื่อมต่อ';
-            errEl.style.display = 'block';
-          })
-          .verifyTeacherLogin(u, p);
-      } else {
-        // Fallback for local testing
-        btn.disabled = false;
-        btn.textContent = 'เข้าสู่ระบบครูผู้สอน';
-        if (u === 'admin' && p === '1234') {
-          currentUser = { role: 'teacher', username: 'อนุกูล', sessionToken: 'local-token-123' };
-          showScreen('screen-classes');
-          renderClassSelectionScreen();
-        } else {
-          errEl.textContent = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง';
-          errEl.style.display = 'block';
-        }
-      }
+      errEl.style.display = 'none'; btn.disabled = true; btn.textContent = 'กำลังตรวจสอบ...';
+      try {
+        const res = await apiCall('login', { username: u, password: p }, 'POST');
+        if (!res || !res.authenticated) throw new Error((res && res.message) || 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
+        currentUser = { role: 'teacher', username: res.username, sessionToken: res.sessionToken };
+        btn.textContent = 'กำลังโหลดข้อมูลจาก Google Sheets...';
+        const stateRes = await apiCall('getState', { sessionToken: res.sessionToken }, 'GET');
+        if (!stateRes || !stateRes.success || !stateRes.state) throw new Error((stateRes && stateRes.message) || 'โหลดข้อมูลไม่สำเร็จ');
+        state = normalizeState(stateRes.state); saveLocal(); ensureAllStudentsHaveAvatars(); setupLoginDropdowns(); renderLoginLeaderboard();
+        showScreen('screen-classes'); renderClassSelectionScreen();
+      } catch (err) { currentUser = null; errEl.textContent = err.message || 'เกิดข้อผิดพลาดในการเชื่อมต่อ'; errEl.style.display = 'block'; }
+      finally { btn.disabled = false; btn.textContent = 'เข้าสู่ระบบครูผู้สอน'; }
     }
 
-    function handleStudentLogin(e) {
+    async function handleStudentLogin(e) {
       e.preventDefault();
       const studentId = document.getElementById('student-login-name').value;
       const student = state.students.find(s => s.id === studentId);
       if (!student) return;
-      if (!(typeof google !== 'undefined' && google.script && google.script.run)) {
-        currentUser = { role: 'student', studentId: student.id, currentClassId: student.className };
-        showScreen('screen-student-portal'); renderStudentPortal(); return;
-      }
       const button = document.querySelector('#form-student-login button[type="submit"]');
       if (button) { button.disabled = true; button.textContent = 'กำลังโหลดงานจากระบบ...'; }
-      const classInfo = state.classes.find(c => c.name === student.className);
-      google.script.run.withSuccessHandler(function (res) {
-        if (button) { button.disabled = false; button.textContent = 'เข้าสู่ระบบนักเรียน'; }
-        if (!res || !res.success) { alert((res && res.message) || 'โหลดข้อมูลนักเรียนไม่สำเร็จ'); return; }
+      try {
+        const classInfo = state.classes.find(c => c.name === student.className);
+        const res = await apiCall('studentPortal', { classId: classInfo ? classInfo.id : '', studentId: studentId }, 'GET');
+        if (!res || !res.success) throw new Error((res && res.message) || 'โหลดข้อมูลนักเรียนไม่สำเร็จ');
         state.classes = [Object.assign({}, res.classInfo, { term: res.classInfo.semester })];
-        state.assignments = (res.assignments || []).map(a => ({
-          id: a.id, title: a.title, category: a.category, unit: a.unit, assignedDate: a.assignedDate,
-          dueDate: a.dueDate, maxScore: a.maxScore, className: a.className || res.student.className,
-          subject: res.classInfo.subject, resourceUrl: a.resourceUrl || '', resourceLink: a.resourceLink || ''
-        }));
+        state.assignments = (res.assignments || []).map(a => ({ id:a.id,title:a.title,category:a.category,unit:a.unit,assignedDate:a.assignedDate,dueDate:a.dueDate,maxScore:a.maxScore,className:a.className || res.student.className,subject:res.classInfo.subject,resourceUrl:a.resourceUrl || '',resourceLink:a.resourceLink || '' }));
         state.submissions = {};
-        (res.assignments || []).forEach(a => {
-          state.submissions[a.id] = state.submissions[a.id] || {};
-          state.submissions[a.id][studentId] = {
-            assignmentId: a.id, studentId: studentId, status: a.status, rawScore: a.rawScore,
-            deduction: a.deduction, netScore: a.netScore, submittedDate: a.submittedDate,
-            note: a.note, fileUrl: a.fileUrl || '', fileName: a.fileName || '', linkUrl: a.linkUrl || ''
-          };
-        });
+        (res.assignments || []).forEach(a => { state.submissions[a.id] = state.submissions[a.id] || {}; state.submissions[a.id][studentId] = { assignmentId:a.id,studentId:studentId,status:a.status,rawScore:a.rawScore,deduction:a.deduction,netScore:a.netScore,submittedDate:a.submittedDate,note:a.note,fileUrl:a.fileUrl || '',fileName:a.fileName || '',linkUrl:a.linkUrl || '' }; });
         const existing = state.students.find(s => s.id === studentId) || {};
-        Object.assign(existing, res.student, { activity: res.activityTotal || 0, test: (res.summary && res.summary.testPercent) || 0 });
-        state.students = [existing];
-        state.activities = res.activities || [];
-        state.tests = res.tests || [];
-        currentUser = { role: 'student', studentId: studentId, currentClassId: res.classInfo.id };
+        Object.assign(existing, res.student, { activity:res.activityTotal || 0,test:(res.summary && res.summary.testPercent) || 0 });
+        state.students = [existing]; state.activities = res.activities || []; state.tests = res.tests || [];
+        currentUser = { role:'student',studentId:studentId,currentClassId:res.classInfo.id };
         showScreen('screen-student-portal'); renderStudentPortal();
-      }).withFailureHandler(function (err) {
-        if (button) { button.disabled = false; button.textContent = 'เข้าสู่ระบบนักเรียน'; }
-        alert('เชื่อมต่อระบบไม่ได้: ' + (err && err.message ? err.message : ''));
-      }).getStudentPortalData(classInfo ? classInfo.id : '', studentId);
+      } catch (err) { alert('เชื่อมต่อระบบไม่ได้: ' + (err.message || err)); }
+      finally { if (button) { button.disabled = false; button.textContent = 'เข้าสู่ระบบนักเรียน'; } }
     }
 
-    function logout() {
-      if (currentUser && currentUser.sessionToken && typeof google !== 'undefined' && google.script) {
-        google.script.run.logoutTeacherSession(currentUser.sessionToken);
-      }
-      currentUser = null;
-      showScreen('screen-login');
-      renderLoginLeaderboard();
+    async function logout() {
+      try { if (currentUser && currentUser.sessionToken) await apiCall('logout', { sessionToken:currentUser.sessionToken }, 'POST'); } catch (ignore) {}
+      currentUser = null; showScreen('screen-login'); renderLoginLeaderboard();
     }
 
     function showScreen(screenId) {
@@ -1923,12 +1838,31 @@ Index.html
       const roomStudents = state.students.filter(s => s.className === currentClass.name);
 
       container.innerHTML = `
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-          <h1 style="font-size: 24px;">จัดการรายชื่อนักเรียน (${currentClass.name})</h1>
-          <div style="display: flex; gap: 10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
+          <h1 style="font-size:24px;margin:0;">จัดการรายชื่อนักเรียน (${currentClass.name})</h1>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <button class="btn btn-secondary" onclick="exportStudentsCSV()">📥 ส่งออก CSV</button>
             <button class="btn btn-primary" onclick="openAddStudentModal()">＋ เพิ่มนักเรียน</button>
           </div>
+        </div>
+
+        <div class="card" style="padding:18px;margin-bottom:20px;border:1px solid var(--border-color);">
+          <h3 style="font-size:17px;margin:0 0 8px;">📥 นำเข้ารายชื่อนักเรียน</h3>
+          <p style="font-size:13px;color:var(--text-muted);margin:0 0 16px;">เลือกไฟล์ Excel/CSV จากเครื่อง หรือวางลิงก์ Google Sheets เพื่อดึงรายชื่อเข้าห้อง ${currentClass.name}</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;">
+            <div style="padding:14px;border:1px solid var(--border-color);border-radius:12px;">
+              <strong style="display:block;margin-bottom:8px;">1. นำเข้าจาก Excel หรือ CSV</strong>
+              <input type="file" id="student-roster-file" accept=".xlsx,.xls,.csv" onchange="importStudentRosterFile(event)" style="display:block;width:100%;max-width:100%;margin:8px 0 10px;">
+              <small style="color:var(--text-muted);">รองรับ .xlsx, .xls และ .csv โดยใช้ชีตแรกของไฟล์</small>
+            </div>
+            <div style="padding:14px;border:1px solid var(--border-color);border-radius:12px;">
+              <strong style="display:block;margin-bottom:8px;">2. นำเข้าจาก Google Sheets</strong>
+              <input type="url" id="student-roster-sheet-url" class="form-control" placeholder="วาง URL ของ Google Sheets ที่นี่" style="width:100%;margin:8px 0 10px;">
+              <button type="button" class="btn btn-secondary" onclick="importStudentRosterFromGoogleSheet()">ดึงรายชื่อจากลิงก์ Google Sheets</button>
+              <small style="display:block;color:var(--text-muted);margin-top:8px;">ต้องให้บัญชีที่เป็นเจ้าของ Apps Script มีสิทธิ์อ่านไฟล์ Google Sheets ต้นทาง</small>
+            </div>
+          </div>
+          <div id="student-import-status" role="status" style="font-size:13px;margin-top:12px;color:var(--text-muted);"></div>
         </div>
 
         <div class="table-container">
@@ -1971,6 +1905,95 @@ Index.html
           </table>
         </div>
       `;
+    }
+
+    async function refreshStudentsFromGoogleSheets() {
+      try {
+        const res = await apiCall('getState', { sessionToken: currentUser ? currentUser.sessionToken : '' }, 'GET');
+        if (!res || !res.success) throw new Error((res && res.message) || 'ดึงข้อมูลไม่สำเร็จ');
+        state = normalizeState(res.state); saveLocal(); setupLoginDropdowns(); renderLoginLeaderboard(); switchNav('students');
+        alert('ดึงรายชื่อนักเรียนจาก Google Sheets สำเร็จ');
+      } catch (err) { alert('ดึงข้อมูลไม่สำเร็จ: ' + (err.message || err)); }
+    }
+
+    function setStudentImportStatus(message, isError) {
+      const el = document.getElementById('student-import-status');
+      if (el) { el.textContent = message; el.style.color = isError ? 'var(--danger)' : 'var(--success, #15803d)'; }
+    }
+
+    function mergeImportedStudentRoster(imported, sourceLabel) {
+      const currentClass = getCurrentClass();
+      if (!imported || !imported.length) throw new Error('ไม่พบรายชื่อนักเรียนที่นำเข้า');
+      if (!confirm('พบรายชื่อนักเรียน ' + imported.length + ' คน ต้องการนำเข้าในห้อง ' + currentClass.name + ' หรือไม่? รายชื่อที่มีรหัสหรือชื่อและเลขที่ตรงกันจะอัปเดตข้อมูลเดิม')) return;
+      const otherClasses = state.students.filter(s => s.className !== currentClass.name);
+      const currentStudents = state.students.filter(s => s.className === currentClass.name);
+      const existingById = new Map(currentStudents.map(s => [String(s.id), s]));
+      const existingByNameNo = new Map(currentStudents.map(s => [String(s.name).trim() + '|' + String(s.no), s]));
+      const merged = imported.map(s => {
+        const old = (s.id && existingById.get(String(s.id))) || existingByNameNo.get(String(s.name).trim() + '|' + String(s.no));
+        if (old) return Object.assign({}, old, s, { id: old.id, activity: old.activity || 0, test: old.test || 0, penalty: old.penalty || 0, avatarIndex: old.avatarIndex });
+        assignUniqueAvatarForStudent(s, currentClass.name);
+        return s;
+      });
+      state.students = otherClasses.concat(merged);
+      queueRemoteSave(); setupLoginDropdowns(); renderLoginLeaderboard(); switchNav('students');
+      setStudentImportStatus('นำเข้าจาก ' + sourceLabel + ' จำนวน ' + merged.length + ' คนแล้ว กำลังบันทึกลง Google Sheets', false);
+      alert('นำเข้ารายชื่อนักเรียน ' + merged.length + ' คนจาก ' + sourceLabel + ' แล้ว ระบบกำลังบันทึกลง Google Sheets');
+    }
+
+    async function importStudentRosterFile(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      if (!window.XLSX) { setStudentImportStatus('โหลดตัวอ่าน Excel ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต', true); alert('โหลดตัวอ่าน Excel ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต'); return; }
+      try {
+        setStudentImportStatus('กำลังอ่านไฟล์ ' + file.name + ' ...', false);
+        const currentClass = getCurrentClass();
+        const buffer = await file.arrayBuffer();
+        const workbook = XLSX.read(buffer, { type: 'array' });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(sheet, { defval: '', raw: false });
+        if (!rows.length) throw new Error('ไม่พบข้อมูลในไฟล์');
+        const keyMap = {
+          no: ['เลขที่','ที่','no','number','ลำดับ'], name: ['ชื่อ-นามสกุล','ชื่อ นามสกุล','ชื่อ','name','fullname','studentname'],
+          id: ['รหัสนักเรียน','รหัส','student_id','studentid','id'], gender: ['เพศ','gender'], room: ['ห้อง','ห้องเรียน','room','class','classroom']
+        };
+        function findValue(row, aliases) {
+          const normalized = Object.keys(row).map(k => ({ original: k, norm: String(k).toLowerCase().replace(/[\s_\-]/g, '') }));
+          for (const alias of aliases) { const a = alias.toLowerCase().replace(/[\s_\-]/g, ''); const found = normalized.find(k => k.norm === a); if (found) return row[found.original]; }
+          return '';
+        }
+        const imported = rows.map((row, index) => {
+          const name = String(findValue(row, keyMap.name) || '').trim();
+          if (!name) return null;
+          const idRaw = String(findValue(row, keyMap.id) || '').trim();
+          return { id: idRaw || ('std_import_' + Date.now() + '_' + index + '_' + Math.random().toString(36).slice(2, 6)), name: name, className: currentClass.name, room: String(findValue(row, keyMap.room) || currentClass.name).trim(), no: Number(findValue(row, keyMap.no)) || index + 1, gender: String(findValue(row, keyMap.gender) || '').trim(), activity: 0, test: 0, penalty: 0, avatarIndex: undefined };
+        }).filter(Boolean);
+        if (!imported.length) throw new Error('ไม่พบคอลัมน์ชื่อ-นามสกุล กรุณาตั้งหัวคอลัมน์เป็น ชื่อ-นามสกุล หรือ Name');
+        mergeImportedStudentRoster(imported, 'ไฟล์ ' + file.name);
+      } catch (err) { setStudentImportStatus('นำเข้าไฟล์ไม่สำเร็จ: ' + (err.message || err), true); alert('นำเข้าไฟล์ไม่สำเร็จ: ' + (err.message || err)); }
+    }
+
+    async function importStudentRosterFromGoogleSheet() {
+      const input = document.getElementById('student-roster-sheet-url');
+      const sheetUrl = input ? input.value.trim() : '';
+      if (!sheetUrl) { alert('กรุณาวาง URL ของ Google Sheets'); if (input) input.focus(); return; }
+      if (!currentUser || !currentUser.sessionToken) { alert('กรุณาเข้าสู่ระบบครูก่อนนำเข้ารายชื่อ'); return; }
+      try {
+        setStudentImportStatus('กำลังอ่านรายชื่อจาก Google Sheets ...', false);
+        const res = await apiCall('importStudentRosterFromGoogleSheet', { sheetUrl: sheetUrl, sessionToken: currentUser.sessionToken }, 'GET');
+        if (!res || !res.success) throw new Error((res && res.message) || 'อ่าน Google Sheets ไม่สำเร็จ');
+        const currentClass = getCurrentClass();
+        const imported = (res.students || []).map((s, index) => ({
+          id: String(s.id || ('std_sheet_' + Date.now() + '_' + index)), name: String(s.name || '').trim(),
+          className: currentClass.name, room: String(s.room || currentClass.name), no: Number(s.no) || index + 1,
+          gender: String(s.gender || ''), activity: 0, test: 0, penalty: 0, avatarIndex: undefined
+        })).filter(s => s.name);
+        mergeImportedStudentRoster(imported, 'Google Sheets');
+      } catch (err) {
+        setStudentImportStatus('นำเข้าจาก Google Sheets ไม่สำเร็จ: ' + (err.message || err), true);
+        alert('นำเข้าจาก Google Sheets ไม่สำเร็จ: ' + (err.message || err) + '\nตรวจสอบว่าแชร์ไฟล์ให้บัญชีเจ้าของ Apps Script แล้ว');
+      }
     }
 
     function openAddStudentModal() {
@@ -2162,13 +2185,7 @@ Index.html
     }
 
     function callGas(functionName, payload) {
-      return new Promise(function (resolve, reject) {
-        if (!(typeof google !== 'undefined' && google.script && google.script.run)) {
-          reject(new Error('ต้องเปิดระบบผ่าน Google Apps Script Web App'));
-          return;
-        }
-        google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[functionName](payload);
-      });
+      return apiCall(functionName, payload || {}, 'POST');
     }
 
     async function handleAddAssignment(e) {
